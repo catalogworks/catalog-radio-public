@@ -1,0 +1,20 @@
+mutation DeleteReleaseAndAssociatedTracks($releaseId: uuid!) {
+  delete_releases(
+    where: {
+      id: {
+        _eq: $releaseId
+      }
+    }
+  ) {
+    affected_rows
+  }
+  delete_release_tracks(
+    where: {
+      release_id: {
+        _eq: $releaseId
+      }
+    }
+  ) {
+    affected_rows
+  }
+}

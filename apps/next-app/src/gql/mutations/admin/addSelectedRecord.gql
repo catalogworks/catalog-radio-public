@@ -1,0 +1,23 @@
+mutation AddSelectedRecord($userId: String!, $type: catalog_select_type, $releaseId: uuid, $trackId: uuid) {
+  insert_catalog_selects_one(object: { 
+    selected_by: $userId,
+    type: $type,
+    release_id: $releaseId, 
+    track_id: $trackId
+  }) {
+    release {
+      title
+      creator {
+        name
+        handle
+      }
+    }
+    track {
+      title
+      artist {
+        name
+      	handle
+      }
+    }
+  }
+}

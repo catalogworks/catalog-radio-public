@@ -1,0 +1,15 @@
+mutation DeleteDraftRelease($draftId: uuid!, $draftTrackIds: [uuid!]!) {
+  update_draft_tracks(
+    where: { id: { _in: $draftTrackIds } }
+    _set: { deleted_at: "now()" }
+  ) {
+    affected_rows
+  }
+
+  update_draft_releases(
+    where: { id: { _eq: $draftId } }
+    _set: { deleted_at: "now()" }
+  ) {
+    affected_rows
+  }
+}

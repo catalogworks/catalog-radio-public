@@ -1,0 +1,44 @@
+query GetReleaseConfirmation(
+    $handle: String!
+    $shortUrl: String!
+    $chainId: Int!
+) {
+  releases(
+    where: {
+      chain_id: { _eq: $chainId }
+      creator: { handle: { _eq: $handle }  }
+      short_url: { _eq: $shortUrl }
+    }
+  ) {
+    id
+    title
+    type
+    release_date
+    artwork_uri
+    short_url
+    private_url
+    payout_address
+    is_hidden_by_artist
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    release_collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+      }
+    }
+    tracks_aggregate {
+      aggregate {
+        count
+      }
+    }
+  }
+}

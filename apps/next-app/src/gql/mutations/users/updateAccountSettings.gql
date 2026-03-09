@@ -1,0 +1,14 @@
+mutation UpdateAccountSettings($userId: String!, $settings: users_set_input!) {
+  update_users_by_pk(pk_columns: { id: $userId }, _set: $settings) {
+    id
+    name
+    handle
+    playback_limit
+    email
+    isArtist
+    is_c2_artist
+    is_label
+    purchase_emails_enabled
+    release_published_emails_enabled
+  }
+}

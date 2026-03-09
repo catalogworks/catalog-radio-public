@@ -1,0 +1,93 @@
+query GetReleasesWithLimit(
+  $handle: String!
+  $chainId: Int!
+  $limit: Int = 6
+  $offset: Int!
+) {
+  releases(
+    order_by: { release_date: desc }
+    limit: $limit
+    offset: $offset
+    where: {
+      chain_id: { _eq: $chainId }
+      creator: { handle: { _eq: $handle } }
+    }
+  ) {
+    id
+    title
+    artwork_uri
+    short_url
+    type
+    created_at
+    release_date
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    release_collaborators {
+      id
+      collaborator_id
+      type
+      user {
+        id
+        name
+        handle
+      }
+    }
+    tracks(order_by: { order: asc }) {
+      id
+      track {
+        id
+        title
+        short_url
+        arweave_tx_id_artwork
+        arweave_tx_id_compressed_audio
+        is_playable
+        price
+        duration
+        contract_address
+        nft_id
+        chain_id
+        artist {
+          id
+          name
+          handle
+          picture_uri
+          playback_limit
+          is_label
+          cr_contracts {
+            contract_address
+          }
+        }
+        collaborators {
+          id
+          collaborator_id
+          type
+          user {
+            id
+            name
+            handle
+            picture_uri
+          }
+        }
+        release {
+          id
+          type
+          short_url
+          creator {
+            id
+            name
+            handle
+          }
+        }
+        token {
+          cosign_tokens {
+            id
+          }
+        }
+      }
+    }
+  }
+}

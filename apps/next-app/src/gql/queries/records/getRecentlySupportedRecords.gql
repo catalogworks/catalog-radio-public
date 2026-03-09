@@ -1,0 +1,206 @@
+query GetRecentlySupportedRecords($chainId: squidward_numeric!) {
+  squidward_ {
+    cr_album_purchased(
+      where: { chain_id: { _eq: $chainId } }
+      order_by: { purchased_at_block_number: desc }
+      limit: 6
+    ) {
+      id
+      recipient
+      recipient_user {
+        id
+        name
+        handle
+        picture_uri
+        referral_code
+      }
+      purchased_at_block_number
+      cr_album {
+        release {
+          id
+          title
+          artwork_uri
+          short_url
+          created_at
+          type
+          is_hidden_by_artist
+          is_hidden_by_catalog
+          creator {
+            id
+            name
+            handle
+            is_label
+          }
+          release_collaborators {
+            id
+            type
+            collaborator_id
+            user {
+              id
+              name
+              handle
+              referral_code
+            }
+          }
+          tracks(order_by: { order: asc }, limit: 1, where: { track: { is_playable: { _eq: true } } }) {
+            id
+            track {
+              id
+              title
+              short_url
+              duration
+              price
+              mime_type
+              arweave_tx_id_compressed_audio
+              arweave_tx_id_artwork
+              is_playable
+              contract_address
+              nft_id
+              chain_id
+              private
+              artist {
+                id
+                name
+                handle
+                picture_uri
+                playback_limit
+                is_label
+              }
+              collaborators {
+                id
+                type
+                collaborator_id
+                user {
+                  id
+                  name
+                  handle
+                  picture_uri
+                }
+              }
+              release {
+                id
+                type
+                short_url
+                creator {
+                  id
+                  name
+                  handle
+                }
+              }
+              token {
+                token_id
+              }
+            }
+          }
+        }
+      }
+    }
+    cr_token_purchased(
+      where: { chain_id: { _eq: $chainId } }
+      order_by: { purchased_at_block_number: desc }
+      limit: 6
+    ) {
+      id
+      purchased_at_block_number
+      recipient
+      recipient_user {
+        id
+        name
+        handle
+        picture_uri
+        referral_code
+      }
+      cr_token {
+        track {
+          id
+          title
+          price
+          duration
+          short_url
+          arweave_tx_id_artwork
+          arweave_tx_id_compressed_audio
+          is_playable
+          chain_id
+          nft_id
+          contract_address
+          private
+          artist {
+            id
+            name
+            handle
+            picture_uri
+            playback_limit
+            is_label
+          }
+          collaborators {
+            id
+            type
+            collaborator_id
+            user {
+              id
+              name
+              handle
+              picture_uri
+            }
+          }
+          release {
+            id
+            type
+            short_url
+            creator {
+              id
+              name
+              handle
+            }
+          }
+        }
+      }
+    }
+    cosign_token_purchased(
+      where: { chain_id: { _eq: $chainId } }
+      order_by: { purchased_at_block_number: desc }
+      limit: 6
+    ) {
+      id
+      purchased_at_block_number
+      buyer
+      recipient
+      recipient_user {
+        id
+        name
+        handle
+        picture_uri
+        referral_code
+      }
+      cosign_token {
+        track {
+          id
+          title
+          price
+          duration
+          short_url
+          arweave_tx_id_artwork
+          arweave_tx_id_compressed_audio
+          ipfs_hash_lossy_audio
+          ipfs_hash_lossy_artwork
+          is_playable
+          chain_id
+          nft_id
+          contract_address
+          private
+          artist {
+            id
+            name
+            handle
+            picture_uri
+            playback_limit
+            is_label
+          }
+          token {
+            token_id
+          }
+        }
+      }
+    }
+  }
+}

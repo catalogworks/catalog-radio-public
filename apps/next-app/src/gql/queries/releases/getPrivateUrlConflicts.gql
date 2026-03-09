@@ -1,0 +1,6 @@
+query CheckPrivateUrlConflicts($creator_id: String!, $privateUrls: [String!]) {
+  releases(where: {_and: {private_url: {_in: $privateUrls}, creator_id: {_eq: $creator_id}}}) {
+    id
+    private_url
+  }
+}

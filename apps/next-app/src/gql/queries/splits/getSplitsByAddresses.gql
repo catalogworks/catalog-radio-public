@@ -1,0 +1,12 @@
+query GetSplitsByAddresses($addresses: [String!]!) {
+  splits_creation(where:
+    { split_address: {_in: $addresses} },
+  ){
+    split_address
+    split
+    salt
+    owner
+    creator
+    transaction_hash
+  }
+}

@@ -1,0 +1,16 @@
+mutation UpdateUserViewedWithdrawInfoDialog($userId: String!, $viewed: Boolean!) {
+  update_users_by_pk(pk_columns: { id: $userId }, _set: { viewed_withdraw_info_dialog: $viewed}) {
+    id
+    name
+    handle
+    picture_uri
+    email
+    isAdmin
+    isCurator
+    isArtist
+    is_c2_artist
+    is_label
+    invited_by
+    is_onboarded
+  }
+}

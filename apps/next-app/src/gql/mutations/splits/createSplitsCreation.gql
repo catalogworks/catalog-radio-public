@@ -1,0 +1,8 @@
+mutation CreateSplitsCreations($splits: [splits_creation_insert_input!]!, $splitAddresses: [String!]!) {
+  insert_splits_creation(objects: $splits) {
+    affected_rows
+  }
+  delete_splits_creation(where: {split_address: {_in: $splitAddresses}}) {
+    affected_rows
+  }
+}

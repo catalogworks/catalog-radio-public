@@ -1,0 +1,143 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Import Organization Rules
+
+## Import Order
+
+Follow this strict order for imports (including a commented label for each category) to maintain consistency across the codebase:
+
+1. **UI Components (external (Radix, Shadcn, Next.js), then internal**
+5. **Hooks (from `@/hooks` or external)**
+6. **Actions (from `@/actions`)**
+7. **Utils (from `@/utils` or external)**
+8. **Constants (from `@/constants` or external)**
+9. **Types (from `@/types` or external)**
+
+## Example
+```typescript
+// ✅ Good - Proper import organization
+// Components
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import Image from 'next/image';
+import Link from 'next/link';
+import { LoadingSpinner } from '@/components/loading-spinner';
+import { UserAvatar } from '@/components/UserAvatar';
+
+// Hooks
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/use-auth';
+import { useForm } from 'react-hook-form';
+
+// Actions
+import { updateSettings } from '@/actions/settings';
+
+// Utils
+import { validateEmail } from '@/utils/validation';
+import { formatDate } from '@/utils/date';
+import { redirect } from 'next/navigation';
+import { cn } from '@/utils/class-names';
+import * as Sentry from '@sentry/nextjs';
+import { z } from 'zod';
+
+// Constants
+import { USER_ROLES } from '@/constants/user-roles';
+import { API_ENDPOINTS } from '@/constants/api';
+import { ROUTES } from '@/constants/routes';
+import { zeroAddress } from 'viem';
+
+// 9. Types
+import type { ActionResponse } from '@/types/actions';
+import type { ApiError } from '@/types/api';
+import type { User } from '@/types/user';
+```
+
+### Use Type-Only Imports When Appropriate
+
+```typescript
+// ✅ Good - Type-only imports
+import type { User, UserRole } from '@/types/user';
+
+// ✅ Good - Mix of value and type imports
+import { useState, type SetStateAction } from 'react';
+import { Button, type ButtonProps } from '@/components/ui/Button';
+```
+
+### Avoid Default Imports When Possible
+
+```typescript
+// ✅ Good - Named imports
+import { Button } from '@/components/ui/button';
+import { getUserById } from '@/utils/users';
+
+// ❌ Avoid - Default imports (except for Next.js components and libraries that only provide default exports)
+import Button from '@/components/ui/Button';
+
+// ✅ Exception - Next.js components and certain libraries
+import Image from 'next/image';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+```
+
+## Path Aliases
+
+Use consistent path aliases for clean imports:
+
+```typescript
+// ✅ Good - Use path aliases
+import { getUserData } from '@/actions/users';
+import { formatDate } from '@/utils/date';
+import { Button } from '@/components/ui/Button';
+
+// ❌ Avoid - Relative imports for internal modules unless it's in the same route segment
+import { Button } from '../../../components/ui/Button';
+import { getUserData } from '../../actions/users';
+```
+
+## Import Sorting Rules
+
+### Separate Groups with Empty Lines and Comments
+
+```typescript
+// ✅ Good - Clear separation between import groups
+// Components
+import { Button } from '@/components/ui/Button';
+import Link from 'next/link';
+import { UserAvatar } from '@/components/user-avatar';
+
+// Hooks
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/use-auth';
+
+// Utils
+import { formatDate } from '@/utils/date';
+
+// Constants
+import { ROUTES } from '@/constants/routes';
+```
+
+## Special Cases
+
+### Dynamic Imports
+
+```typescript
+// ✅ Good - Dynamic imports for code splitting
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const HeavyChart = dynamic(() => import('@/components/heavy-chart'), {
+  loading: () => <Skeleton className="h-64 w-full" />,
+  ssr: false,
+});
+
+const LazyModal = dynamic(() => import('@/components/lazy-modal'));
+```

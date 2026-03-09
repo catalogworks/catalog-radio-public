@@ -1,0 +1,11 @@
+mutation UpdatePrivateUrlForRelease(
+    $releaseId: uuid!
+    $privateUrl: String!
+) {
+  update_releases(
+    where: { id: { _eq: $releaseId } }
+    _set: { private_url: $privateUrl}
+  ) {
+    affected_rows
+  }
+}

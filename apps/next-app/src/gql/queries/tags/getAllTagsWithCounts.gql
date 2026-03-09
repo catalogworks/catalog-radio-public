@@ -1,0 +1,54 @@
+query GetAllTagsWithCounts($chainId: Int) {
+  tags(
+    order_by: { name: asc }
+    where: {
+      _or: [
+        {
+          release_genres: {
+            chain_id: {_eq: $chainId},
+            is_hidden_by_artist: {_eq: false},
+            is_hidden_by_catalog: {_eq: false}
+          }
+        },
+        {
+          releases: {
+            release: {
+              chain_id: {_eq: $chainId},
+              is_hidden_by_artist: {_eq: false},
+              is_hidden_by_catalog: {_eq: false}
+            }
+          }
+        }
+      ]
+    }
+  ) {
+    id
+    name
+    release_genres_aggregate(
+      distinct_on: id
+      where: {
+        chain_id: {_eq: $chainId},
+        is_hidden_by_artist: {_eq: false},
+        is_hidden_by_catalog: {_eq: false}
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+    releases_aggregate(
+      distinct_on: release_id
+      where: {
+        release: {
+          chain_id: {_eq: $chainId},
+          is_hidden_by_artist: {_eq: false},
+          is_hidden_by_catalog: {_eq: false}
+        }
+      }
+    ) {
+      aggregate {
+        count
+      }
+    }
+  }
+}

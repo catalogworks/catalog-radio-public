@@ -1,0 +1,5 @@
+mutation UpdateUserProfilePicture($userId: String!, $pictureURI: String!) {
+  update_users_by_pk(pk_columns: { id: $userId }, _set: { picture_uri: $pictureURI}) {
+    id
+  }
+}

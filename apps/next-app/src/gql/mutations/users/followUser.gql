@@ -1,0 +1,8 @@
+mutation FollowUser($followerId: String!, $followingId: String!) {
+  insert_follows_one(object: {
+    follower_id: $followerId,
+    following_id: $followingId
+  }) {
+    id
+  }
+}

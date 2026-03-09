@@ -1,0 +1,17 @@
+query SearchArtistsByName(
+    $searchText: String!
+    $excludedUsers: [String!]
+) {
+  catalog_users(
+    where: {
+      id: { _nin: $excludedUsers }
+      name: { _ilike: $searchText }
+    }
+    limit: 20
+  ) {
+    id
+    name
+    handle
+    picture_uri
+  }
+}

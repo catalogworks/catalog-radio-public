@@ -1,0 +1,6 @@
+query GetUserViewedWithdrawDialogById($id: String!) {
+  users_by_pk(id: $id) {
+    id
+    viewed_withdraw_info_dialog
+  }
+}

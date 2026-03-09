@@ -1,0 +1,131 @@
+# releases the creator appears on as a primary artist
+query GetAppearsOnReleasesWithLimit(
+  $idOrHandle: String!
+  $chainId: Int!
+  $limit: Int = 15
+  $offset: Int = 0
+) {
+  tracks(
+    where: {
+      chain_id: { _eq: $chainId }
+      release_tracks_aggregate: { count: { predicate: { _gt: 0 } } }
+      release: {
+        _not: {
+          release_collaborators: {
+            _or: [
+              { collaborator_id: { _eq: $idOrHandle } }
+              { user: { handle: { _eq: $idOrHandle } } }
+            ]
+            type: { _eq: Artist }
+          }
+        }
+      }
+      _or: [
+        {
+          collaborators: {
+            collaborator_id: { _eq: $idOrHandle }
+            type: { _eq: Artist }
+          }
+        }
+        {
+          collaborators: {
+            user: { handle: { _eq: $idOrHandle } }
+            type: { _eq: Artist }
+          }
+        }
+      ]
+    }
+    order_by: { release_date: desc }
+    limit: $limit
+    offset: $offset
+  ) {
+    id
+    release {
+      id
+      title
+      artwork_uri
+      short_url
+      type
+      created_at
+      release_date
+      creator {
+        id
+        name
+        handle
+        is_label
+      }
+      release_collaborators {
+        id
+        type
+        collaborator_id
+        user {
+          id
+          name
+          handle
+        }
+      }
+      tracks(order_by: { order: asc }, limit: 1) {
+        id
+        track {
+          id
+          title
+          short_url
+          arweave_tx_id_artwork
+          arweave_tx_id_compressed_audio
+          is_playable
+          mime_type
+          duration
+          price
+          chain_id
+          nft_id
+          contract_address
+          artist {
+            id
+            name
+            handle
+            picture_uri
+            playback_limit
+            is_label
+          }
+          collaborators {
+            id
+            type
+            collaborator_id
+            user {
+              id
+              name
+              handle
+              picture_uri
+            }
+          }
+          release {
+            id
+            type
+            short_url
+            creator {
+              id
+              name
+              handle
+              is_label
+            }
+            release_collaborators {
+              id
+              type
+              collaborator_id
+              user {
+                id
+                name
+                handle
+              }
+            }
+          }
+          token {
+            cosign_tokens {
+              id
+            }
+          }
+        }
+      }
+    }
+  }
+}

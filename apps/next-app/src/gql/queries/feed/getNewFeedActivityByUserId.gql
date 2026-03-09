@@ -1,0 +1,58 @@
+query GetNewFeedActivityByUserId(
+  $followerIds: [String!]!
+  $albumCursor: squidward_timestamptz!
+  $tokenCursor: squidward_timestamptz!
+  $releaseCursor: timestamptz!
+  $chainId: Int!
+  $chainIdSquidward: squidward_numeric!
+) {
+  squidward_ {
+    albumPurchases: cr_album_purchased_aggregate(
+      where: {
+        chain_id: { _eq: $chainIdSquidward }
+        recipient: { _in: $followerIds }
+        purchased_at_timestamp: { _gt: $albumCursor }
+      }
+    ) {
+      aggregate {
+        count
+        max { purchased_at_timestamp }
+      }
+    }
+
+    tokenPurchases: cr_token_purchased_aggregate(
+      where: {
+        chain_id: { _eq: $chainIdSquidward }
+        recipient: { _in: $followerIds }
+        purchased_at_timestamp: { _gt: $tokenCursor }
+      }
+    ) {
+      aggregate {
+        count
+        max { purchased_at_timestamp }
+      }
+    }
+  }
+
+  newReleases: releases_aggregate(
+    where: {
+      chain_id: { _eq: $chainId }
+      _or: [
+        { creator_id: { _in: $followerIds } }
+        {
+          release_collaborators: {
+            collaborator_id: { _in: $followerIds }
+            type: { _eq: Artist }
+          }
+        }
+      ]
+      publish_date: { _gt: $releaseCursor }
+      is_hidden_by_artist: { _eq: false }
+    }
+  ) {
+    aggregate {
+      count
+      max { publish_date }
+    }
+  }
+}

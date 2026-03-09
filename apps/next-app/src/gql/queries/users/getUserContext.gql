@@ -1,0 +1,62 @@
+query GetUserContext($userId: String!, $chainId: Int!, $squidwardChainId: squidward_numeric!) {
+  users_by_pk(id: $userId) {
+    id
+    name
+    handle
+    picture_uri
+    background_uri
+    playback_limit
+    description
+    email
+    isAdmin
+    isArtist
+    is_c2_artist
+    is_label
+    is_onboarded
+    accepted_tos
+    purchase_emails_enabled
+    release_published_emails_enabled
+    lazy_referral_rewards_enabled
+    referral_emails_enabled
+
+    cr_contracts(where: { chain_id: { _eq: $chainId } }) {
+      crc {
+        is_referral_reward_enabled
+      }
+    }
+
+    links {
+      id
+      url
+      type
+    }
+    owned_cosign_tokens(where: { chain_id: { _eq: $squidwardChainId } }) {
+      cosign_token {
+        track {
+          id
+        }
+      }
+    }
+    owned_cr_tokens(where: { chain_id: { _eq: $squidwardChainId } }) {
+      cr_token {
+        track {
+          id
+        }
+      }
+    }
+    owned_cr_albums(where: { chain_id: { _eq: $squidwardChainId } }) {
+      cr_album {
+        releases {
+          release {
+            id
+          }
+        }
+      }
+    }
+    owned_tokens {
+      track {
+        id
+      }
+    }
+  }
+}

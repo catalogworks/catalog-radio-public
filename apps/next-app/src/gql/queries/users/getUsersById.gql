@@ -1,0 +1,11 @@
+query getUsersById($userIds: [String!], $followerId: String) {
+  catalog_users(where: { id: { _in: $userIds } }) {
+    id
+    name
+    handle
+    picture_uri
+    followers(where: { follower_id: { _eq: $followerId } }) {
+      id
+    }
+  }
+}

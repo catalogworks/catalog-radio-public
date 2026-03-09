@@ -1,0 +1,37 @@
+query GetArtworkForAboutPage($limit: Int!) {
+  catalog_selects(order_by: { order: desc }, limit: $limit) {
+    id
+    release {
+      title
+      short_url
+      artwork_uri
+      creator {
+        name
+        handle
+      }
+      release_collaborators {
+        id
+        user {
+          name
+        }
+      }
+    }
+    track {
+      id
+      title
+      short_url
+      arweave_tx_id_artwork
+      ipfs_hash_lossy_artwork
+      artist {
+        name
+        handle
+      }
+      collaborators {
+        id
+        user {
+          name
+        }
+      }
+    }
+  }
+}

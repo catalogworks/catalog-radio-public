@@ -1,0 +1,25 @@
+query GetUserSettingsCreatorStats($userId: String!, $chainId: Int!) {
+  users_by_pk(id: $userId) {
+    cr_contracts(where:{chain_id:{_eq: $chainId}}) {
+      crc {
+    			cr_album_purchaseds_aggregate(where:{ referral0:{_neq:"0x0000000000000000000000000000000000000000"}}) {
+      			aggregate {
+        			sum {
+          			value_received_by_artist
+          			value_received_by_referral0
+        			}
+      			}
+    			}
+          cr_token_purchaseds_aggregate(where:{ referral0:{_neq:"0x0000000000000000000000000000000000000000"}}) {
+      			aggregate {
+        			sum {
+          		value_received_by_artist
+          		value_received_by_referral0
+        		}
+      		}
+
+        }
+      }
+    }
+  }
+ }

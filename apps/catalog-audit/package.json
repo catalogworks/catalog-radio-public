@@ -1,0 +1,23 @@
+{
+  "name": "database-migrations",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "typeorm": "typeorm-ts-node-esm",
+    "migrate": "doppler run -- bun run --bun typeorm migration:run --dataSource ./datastore.ts",
+    "migrate:generate": "doppler run -- bun run --bun typeorm migration:generate ./migrations/migrations --dataSource ./datastore.ts",
+    "migrate:down": "doppler run -- bun run --bun typeorm migration:revert --dataSource ./datastore.ts"
+  },
+  "devDependencies": {
+    "pg": "^8.13.1",
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.5.4"
+  },
+  "dependencies": {
+    "@types/node": "^22.10.6",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.20"
+  }
+}

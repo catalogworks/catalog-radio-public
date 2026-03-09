@@ -1,0 +1,118 @@
+query GetCrTrackMetadataByUrl(
+  $idOrHandle: String!
+  $releaseShortUrl: String!
+  $trackShortUrl: String!
+  $chainId: Int!
+) {
+  tracks(
+    where: {
+      short_url: { _eq: $trackShortUrl }
+      release: {
+        deleted_at: { _is_null: true }
+        _or: [
+          { short_url: { _ilike: $releaseShortUrl } }
+          { private_url: { _ilike: $releaseShortUrl } }
+        ]
+        creator: {
+          handle: { _eq: $idOrHandle }
+          cr_contracts: { chain_id: { _eq: $chainId } }
+        }
+      }
+    }
+  ) {
+    id
+    title
+    description
+    arweave_tx_id_artwork
+    arweave_tx_id_compressed_audio
+    bpm
+    mime_type
+    duration
+    price
+    slug
+    short_url
+    release_date
+    created_at
+    is_playable
+    chain_id
+    nft_id
+    contract_address
+    payout_address
+    artist {
+      id
+      name
+      handle
+      picture_uri
+      playback_limit
+      is_label
+    }
+    collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+        picture_uri
+      }
+    }
+    tags {
+      tag {
+        id
+        name
+      }
+    }
+    release {
+      id
+      title
+      description
+      artwork_uri
+      type
+      price
+      label
+      short_url
+      payout_address
+      created_at
+      release_date
+      is_live
+      is_hidden_by_artist
+      release_genre {
+        id
+        name
+      }
+      tags {
+        tag {
+          id
+          name
+        }
+      }
+      creator {
+        id
+        name
+        handle
+        is_label
+      }
+      release_collaborators {
+        id
+        type
+        collaborator_id
+        user {
+          id
+          name
+          handle
+        }
+      }
+    }
+  }
+
+   privateReleases: releases(
+    where: {
+      private_url: { _eq: $releaseShortUrl}
+      creator: { handle: { _eq: $idOrHandle } }
+    }
+  ) {
+    id
+    private_url
+  }
+}

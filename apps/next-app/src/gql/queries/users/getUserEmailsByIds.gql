@@ -1,0 +1,10 @@
+query getUserEmailsById($userIds: [String!]) {
+  catalog_users(
+    where: {
+      id: { _in: $userIds },
+    }
+  ) {
+    id
+    email
+  }
+}

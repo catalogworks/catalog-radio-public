@@ -1,0 +1,212 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Error Handling & Validation Rules
+
+## Core Principles
+
+- Handle errors and edge cases at the beginning of functions
+- Use early returns for error conditions to avoid deeply nested if statements
+- Place the happy path last in the function for improved readability
+- Avoid unnecessary else statements; use if-return pattern instead
+- Use guard clauses to handle preconditions and invalid states early
+- Use user-friendly error messages when visible to the user and dev-focused messages in the console
+- Consider using custom error types or error factories for consistent error handling
+- If the error hasn't been captured by Sentry somewhere else, add Sentry logging with context
+
+## Error Handling Patterns
+
+### Guard Clauses and Early Returns
+
+```typescript
+// ✅ Good - Guard clauses with early returns
+const processPayment = async (params: PaymentParams) => {
+  // Input validation guards
+  if (!params.amount || params.amount <= 0) {
+    throw new ValidationError('Amount must be greater than 0');
+  }
+  
+  if (!params.userId) {
+    throw new ValidationError('User ID is required');
+  }
+  
+  // Resource availability guards
+  const user = await getUserById(params.userId);
+  if (!user) {
+    throw new NotFoundError('User not found');
+  }
+  
+  if (!user.isActive) {
+    throw new ForbiddenError('User account is inactive');
+  }
+  
+  // Business logic guards
+  if (user.balance < params.amount) {
+    throw new InsufficientFundsError('Insufficient balance');
+  }
+  
+  // Happy path at the end
+  return await executePayment(user, params.amount);
+};
+
+// ❌ Avoid - Nested if statements
+const processPayment = async (params: PaymentParams) => {
+  if (params.amount && params.amount > 0) {
+    if (params.userId) {
+      const user = await getUserById(params.userId);
+      if (user) {
+        if (user.isActive) {
+          if (user.balance >= params.amount) {
+            return await executePayment(user, params.amount);
+          } else {
+            throw new InsufficientFundsError('Insufficient balance');
+          }
+        } else {
+          throw new ForbiddenError('User account is inactive');
+        }
+      } else {
+        throw new NotFoundError('User not found');
+      }
+    } else {
+      throw new ValidationError('User ID is required');
+    }
+  } else {
+    throw new ValidationError('Amount must be greater than 0');
+  }
+};
+```
+
+## Server Action Error Handling
+
+```typescript
+// ✅ Good - Server action with proper error handling
+'use server';
+
+import { action } from '@/lib/safe-action';
+import { z } from 'zod';
+import * as Sentry from '@sentry/nextjs';
+import type { ActionResponse } from '@/types/actions';
+
+const transferFundsSchema = z.object({
+  fromUserId: z.string().min(1),
+  toUserId: z.string().min(1),
+  amount: z.number().positive(),
+});
+
+export const transferFunds = action(
+  transferFundsSchema,
+  async (input): Promise<ActionResponse<{ transactionId: string }>> => {
+    try {
+      // Validation
+      if (input.fromUserId === input.toUserId) {
+        return {
+          success: false,
+          error: 'Cannot transfer funds to the same account',
+        };
+      }
+
+      // Business logic with error handling
+      const fromUser = await getUserById(input.fromUserId);
+      if (!fromUser) {
+        return {
+          success: false,
+          error: 'Source account not found',
+        };
+      }
+
+      const toUser = await getUserById(input.toUserId);
+      if (!toUser) {
+        return {
+          success: false,
+          error: 'Destination account not found',
+        };
+      }
+
+      if (fromUser.balance < input.amount) {
+        return {
+          success: false,
+          error: 'Insufficient funds',
+        };
+      }
+
+      // Execute transfer
+      const transaction = await executeTransfer(input);
+      
+      return {
+        success: true,
+        data: { transactionId: transaction.id },
+        message: 'Transfer completed successfully',
+      };
+      
+    } catch (error) {
+      // Log unexpected errors to Sentry
+      Sentry.captureException(error, {
+        tags: {
+          action: 'transferFunds',
+          fromUserId: input.fromUserId,
+          toUserId: input.toUserId,
+        },
+        extra: {
+          amount: input.amount,
+        },
+      });
+      
+      return {
+        success: false,
+        error: 'An unexpected error occurred. Please try again.',
+      };
+    }
+  }
+);
+```
+
+## Form Validation with Zod
+
+```typescript
+// ✅ Good - Comprehensive form validation
+import { z } from 'zod';
+
+export const userRegistrationSchema = z.object({
+  email: z
+    .string()
+    .email('Please enter a valid email address')
+    .min(1, 'Email is required'),
+    
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
+      'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character'
+    ),
+    
+  confirmPassword: z.string().min(1, 'Please confirm your password'),
+  
+  name: z
+    .string()
+    .min(2, 'Name must be at least 2 characters')
+    .max(50, 'Name must be less than 50 characters')
+    .regex(/^[a-zA-Z\s]*$/, 'Name can only contain letters and spaces'),
+    
+  age: z
+    .number()
+    .int('Age must be a whole number')
+    .min(13, 'You must be at least 13 years old')
+    .max(120, 'Please enter a valid age'),
+    
+  terms: z
+    .boolean()
+    .refine(val => val === true, 'You must accept the terms and conditions'),
+    
+}).refine(
+  data => data.password === data.confirmPassword,
+  {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  }
+);
+
+export type UserRegistrationData = z.infer<typeof userRegistrationSchema>;
+```

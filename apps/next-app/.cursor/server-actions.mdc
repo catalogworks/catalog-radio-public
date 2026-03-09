@@ -1,0 +1,6 @@
+---
+description: 
+globs: *.ts
+alwaysApply: false
+---
+All files containing server actions should have "use server" at the top and import the "server-only" package

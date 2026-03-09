@@ -1,0 +1,24 @@
+query GetDraftReleaseById($draftReleaseId: uuid!) {
+  draft_releases(where: { id: { _eq: $draftReleaseId } }, limit: 1) {
+    id
+    title
+    chain_id
+    short_url
+    splits
+    price
+    type
+    creator_id
+    collaborators
+    draft_tracks {
+      order
+      draft_track {
+        short_url
+        slug
+        id
+        splits
+        chain_id
+        title
+      }
+    }
+  }
+}

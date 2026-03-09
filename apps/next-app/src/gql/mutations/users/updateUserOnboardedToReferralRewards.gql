@@ -1,0 +1,5 @@
+mutation UpdateUserOnboardedToReferralRewards($userId: String!, $onboarded: Boolean!) {
+  update_users_by_pk(pk_columns: { id: $userId }, _set: { is_onboarded_to_referral_rewards: $onboarded}) {
+    id
+  }
+}

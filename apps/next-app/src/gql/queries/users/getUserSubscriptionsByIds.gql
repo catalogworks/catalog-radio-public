@@ -1,0 +1,10 @@
+query GetUserSubscriptionsByIds($subscriberId: String!, $subscribingIds: [String!]) {
+  email_subscriptions(where: {subscriber_id: {_eq: $subscriberId} subscribing_id: {_in: $subscribingIds}}) {
+    created_at
+    id
+    subscribing_id
+  }
+  catalog_users(where: {id: {_in: $subscribingIds}, _or: [{isArtist: {_eq: true}}, {is_label: {_eq: true} }]}) {
+    id
+  }
+}

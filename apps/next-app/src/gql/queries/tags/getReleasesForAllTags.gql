@@ -1,0 +1,100 @@
+query GetReleasesForAllTags(
+  $offset: Int = 0
+  $limit: Int = 15
+  $chainId: Int!
+) {
+  releases_aggregate(
+    where: {
+      chain_id: { _eq: $chainId }
+      is_hidden_by_artist: { _eq: false }
+      is_hidden_by_catalog: { _eq: false }
+    }
+  ) {
+    aggregate {
+      count
+    }
+  }
+  releases(
+    where: {
+      chain_id: { _eq: $chainId }
+      is_hidden_by_artist: { _eq: false }
+      is_hidden_by_catalog: { _eq: false }
+    }
+    order_by: [
+      { publish_date: desc_nulls_last }
+      { release_date: desc_nulls_last }
+    ]
+    offset: $offset
+    limit: $limit
+  ) {
+    id
+    title
+    short_url
+    artwork_uri
+    type
+    created_at
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    release_collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+      }
+    }
+    tracks(order_by: { order: asc }, limit: 1) {
+      id
+      track {
+        id
+        title
+        short_url
+        duration
+        arweave_tx_id_artwork
+        arweave_tx_id_compressed_audio
+        is_playable
+        price
+        chain_id
+        contract_address
+        token {
+          token_id
+        }
+        artist {
+          id
+          name
+          handle
+          picture_uri
+          playback_limit
+          is_label
+        }
+        collaborators {
+          id
+          type
+          collaborator_id
+          user {
+            id
+            name
+            handle
+            picture_uri
+          }
+        }
+        release {
+          id
+          type
+          short_url
+          creator {
+            id
+            name
+            handle
+          }
+        }
+      }
+    }
+  }
+}

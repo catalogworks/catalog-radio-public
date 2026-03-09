@@ -1,0 +1,5 @@
+mutation RemoveFeaturedItem($id: uuid!) {
+  delete_featured_items_by_pk(id: $id) {
+    id
+  }
+}

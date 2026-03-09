@@ -1,0 +1,14 @@
+mutation CreateDraftReleaseTracks(
+  $draftReleaseTracks: [draft_release_tracks_insert_input!]!
+) {
+  insert_draft_release_tracks(
+    objects: $draftReleaseTracks
+    on_conflict: { constraint: draft_release_tracks_pkey }
+  ) {
+    returning {
+      id
+      draft_track_id
+      draft_release_id
+    }
+  }
+}

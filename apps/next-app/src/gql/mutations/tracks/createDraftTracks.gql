@@ -1,0 +1,27 @@
+mutation CreateDraftTracks($tracks: [draft_tracks_insert_input!]!) {
+  insert_draft_tracks(
+    objects: $tracks
+    on_conflict: {
+      constraint: draft_tracks_pkey
+      update_columns: [
+        title
+        track_number
+        splits
+        slug
+        description
+        price
+        publish_date
+        payout_address
+        arweave_tx_id_artwork
+        arweave_tx_id_metadata
+        arweave_tx_id_lossless_audio
+        arweave_tx_id_compressed_audio
+        ipfs_hash_audio
+      ]
+    }
+  ) {
+    returning {
+      id
+    }
+  }
+}

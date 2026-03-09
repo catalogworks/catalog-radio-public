@@ -1,0 +1,64 @@
+query GetInitialReleasesById($id: String!, $chainId: Int!, $limit: Int = 6) {
+  catalog_users(where: { id: { _ilike: $id } }) {
+    releases(
+      where: { chain_id: { _eq: $chainId } }
+      order_by: { release_date: desc }
+      limit: $limit
+    ) {
+      ...ReleaseFields
+    }
+    # legacy tracks currently have a null chain_id
+    catalog(
+      where: { chain_id: { _is_null: true }, private: { _eq: false } }
+      order_by: { created_at: desc }
+      limit: $limit
+    ) {
+      id
+      title
+      short_url
+      duration
+      mime_type
+      created_at
+      ipfs_hash_lossy_artwork
+      ipfs_hash_lossy_audio
+      opted_out_of_cosigns
+      is_playable
+      chain_id
+      nft_id
+      contract_address
+      artist {
+        ...TrackArtist
+      }
+      token {
+        token_id
+        cosign_tokens {
+          id
+        }
+        media {
+          id
+        }
+        cnft {
+          id
+        }
+      }
+    }
+  }
+  # releases published by labels or other artists
+  releases(
+    where: {
+      chain_id: { _eq: $chainId }
+      _or: [
+        {
+          release_collaborators: {
+            collaborator_id: { _ilike: $id }
+            type: { _eq: Artist }
+          }
+        }
+      ]
+    }
+    order_by: { release_date: desc }
+    limit: $limit
+  ) {
+    ...ReleaseFields
+  }
+}

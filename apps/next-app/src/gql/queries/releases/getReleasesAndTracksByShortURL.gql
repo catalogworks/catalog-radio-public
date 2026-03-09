@@ -1,0 +1,50 @@
+query GetReleasesAndTracksByShortURL(
+  $artist_id: String!
+  $releaseShortUrls: [String!]
+  $trackShortUrls: [String!]
+) {
+  releases(
+    where: {
+      _and: {
+        short_url: { _in: $releaseShortUrls }
+        creator_id: { _eq: $artist_id }
+      }
+    }
+  ) {
+    id
+    short_url
+  }
+  tracks(
+    where: {
+      _and: {
+        short_url: { _in: $trackShortUrls }
+        artist_id: { _eq: $artist_id }
+      }
+    }
+  ) {
+    id
+    short_url
+  }
+  draft_releases(
+    where: {
+      _and: {
+        short_url: { _in: $releaseShortUrls }
+        creator_id: { _eq: $artist_id }
+      }
+    }
+  ) {
+    id
+    short_url
+  }
+  draft_tracks(
+    where: {
+      _and: {
+        short_url: { _in: $trackShortUrls }
+        artist_id: { _eq: $artist_id }
+      }
+    }
+  ) {
+    id
+    short_url
+  }
+}

@@ -1,0 +1,15 @@
+query GetUserById($id: String!) {
+  users_by_pk(id: $id) {
+    id
+    name
+    handle
+    picture_uri
+    isAdmin
+    isCurator
+    isArtist
+    is_c2_artist
+    is_label
+    is_onboarded
+    accepted_tos
+  }
+}

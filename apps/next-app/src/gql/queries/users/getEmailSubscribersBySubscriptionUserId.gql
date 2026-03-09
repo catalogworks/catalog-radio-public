@@ -1,0 +1,16 @@
+query GetEmailSubscribersBySubscriptionUserId($subscriptionUserId: String!) {
+  catalog_users(where: { id: { _eq: $subscriptionUserId } }) {
+    id
+    email_subscribers {
+      created_at
+      id
+      subscriber {
+        id
+        email
+        handle
+        name
+        picture_uri
+      }
+    }
+  }
+}

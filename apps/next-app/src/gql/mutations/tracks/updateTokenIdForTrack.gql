@@ -1,0 +1,9 @@
+mutation UpdateTokenIdForTrack($trackId: uuid!, $tokenId: String!, $contractAddress: String!, $transactionHash: String!) {
+  update_tracks(where: { id: { _eq: $trackId} }, _set: { nft_id: $tokenId, contract_address: $contractAddress}) {
+    affected_rows
+  }
+
+  update_track_signatures(where: { track_id: { _eq: $trackId} }, _set: { transaction_hash: $transactionHash}) {
+    affected_rows
+  }
+}

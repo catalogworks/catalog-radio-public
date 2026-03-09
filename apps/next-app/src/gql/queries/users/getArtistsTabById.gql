@@ -1,0 +1,30 @@
+query GetArtistsTabById($idOrHandle: String!, $chainId: Int!) {
+  release_collaborators(
+    distinct_on: [collaborator_id],
+    where: {
+      _and: [
+        { type: { _eq: Artist } },
+        {
+          release: {
+            _and: [
+              { chain_id: { _eq: $chainId } },
+              { creator: {
+                _or: [
+                  { id: { _ilike: $idOrHandle } },
+                  { handle: { _ilike: $idOrHandle } }
+                ]
+              } }
+            ]
+          }
+        }
+      ]
+    }
+  ) {
+    user {
+      id
+      name
+      handle
+      picture_uri
+    }
+  }
+}

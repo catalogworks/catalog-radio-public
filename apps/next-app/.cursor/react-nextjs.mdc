@@ -1,0 +1,393 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# React & Next.js Rules
+
+## Core Principles
+
+- Use functional components with TypeScript interfaces
+- Use declarative JavaScript patterns
+- Prefer named exports over default exports
+- Use React Server Components by default
+- Minimize 'use client', 'useEffect', and 'setState'
+- Wrap client components in Suspense with fallback and utilize prefetching mindfully
+- Use dynamic loading for non-critical components
+- Define sub-components in separate files
+- Always show loading states unless an optimistic UI update is requested
+- Utilize Next.js `layout.tsx`, `page.tsx`, `loading.tsx` & `error.tsx`
+- Use pnpm for package management and scripts
+
+## Component Structure
+
+```typescript
+// ✅ Good - component file structure
+// Imports
+// Components
+import { Button } from '@/components/ui/button';
+
+// Hooks
+import { useAuth } from '@/hooks/use-auth';
+
+// Actions
+import { getUserProfile } from '@/actions/user-actions';
+
+// Utils
+import { formatDate } from '@/utils/format-date';
+
+// Constants
+import { ROLES } from '@/constants/roles';
+
+// Types
+import type { User } from '@/types/user';
+
+// Static content
+const PROFILE_SECTIONS = {
+  PERSONAL: 'Personal Information',
+  PREFERENCES: 'User Preferences',
+  SECURITY: 'Security Settings',
+};
+
+// Local types
+interface UserProfileProps { userId: Address };
+
+// Main component export
+export const UserProfile = ({ userId }: UserProfileProps) => {
+  // Component implementation
+};
+
+// Subcomponents (if any)
+const UserAvatar = ({ user }: { user: User }) => {
+  // Implementation
+};
+
+// Helper functions
+const isAdminUser = (user: User): boolean => {
+  return user.role === ROLES.ADMIN;
+};
+```
+
+## Server Components (Default)
+
+```typescript
+// ✅ Good - Server Component
+import { getUserData } from '@/actions/user-actions';
+import { UserCard } from '@/components/user-card';
+
+export const UserList = async () => {
+  const users = await getUserData();
+  
+  if (!users.length) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-muted-foreground">No users found</p>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {users.map(user => (
+        <UserCard key={user.id} user={user} />
+      ))}
+    </div>
+  );
+};
+```
+
+## Client Components (Minimal Usage)
+
+```typescript
+// ✅ Good - Client component for interactivity only
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+
+export const LikeButton = ({ postId }: { postId: string }) => {
+  const [isLiked, setIsLiked] = useState(false);
+  
+  const handleLike = async () => {
+    try {
+      setIsLiked(!isLiked);
+      // Call server action
+      toast.success(isLiked ? 'Unliked' : 'Liked');
+    } catch (error) {
+      setIsLiked(!isLiked); // Revert on error
+      toast.error('Failed to update like');
+    }
+  };
+  
+  return (
+    <Button 
+      variant={isLiked ? 'default' : 'outline'}
+      onClick={handleLike}
+    >
+      {isLiked ? 'Unlike' : 'Like'}
+    </Button>
+  );
+};
+```
+
+## Server Actions with next-safe-action
+
+```typescript
+// ✅ Good - Server action with validation
+'use server';
+
+import { action } from '@/lib/safe-action';
+import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
+import type { ActionResponse } from '@/types/actions';
+
+const updateProfileSchema = z.object({
+  userId: z.string().min(1),
+  name: z.string().min(2),
+  email: z.string().email(),
+});
+
+export const updateUserProfile = action(
+  updateProfileSchema,
+  async (input): Promise<ActionResponse<{ user: User }>> => {
+    try {
+      const user = await updateUser(input);
+      
+      revalidatePath('/profile');
+      
+      return {
+        success: true,
+        data: { user },
+        message: 'Profile updated successfully',
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: 'Failed to update profile',
+      };
+    }
+  }
+);
+```
+
+## Form Handling with useActionState
+
+```typescript
+// ✅ Good - Form with useActionState and react-hook-form
+'use client';
+
+import { useActionState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { updateUserProfile } from '@/actions/user-actions';
+
+const formSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+});
+
+type FormData = z.infer<typeof formSchema>;
+
+export const ProfileForm = ({ user }: { user: User }) => {
+  const [state, formAction, isPending] = useActionState(updateUserProfile, null);
+  
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: user.name,
+      email: user.email,
+    },
+  });
+  
+  const onSubmit = (data: FormData) => {
+    const formData = new FormData();
+    formData.append('userId', user.id);
+    formData.append('name', data.name);
+    formData.append('email', data.email);
+    formAction(formData);
+  };
+  
+  return (
+    <form action={formAction} onSubmit={form.handleSubmit(onSubmit)}>
+      <Input {...form.register('name')} />
+      <Input {...form.register('email')} />
+      
+      <Button type="submit" disabled={isPending}>
+        {isPending ? 'Saving...' : 'Save Changes'}
+      </Button>
+      
+      {state?.error && (
+        <p className="text-destructive text-sm">{state.error}</p>
+      )}
+    </form>
+  );
+};
+```
+
+## Suspense and Loading States
+
+```typescript
+// ✅ Good - Suspense boundaries
+import { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { UserList } from '@/components/user-list';
+
+export const UsersPage = () => {
+  return (
+    <div className="container mx-auto py-8">
+      <h1 className="text-3xl font-bold mb-8">Users</h1>
+      
+      <Suspense fallback={<UserListSkeleton />}>
+        <UserList />
+      </Suspense>
+    </div>
+  );
+};
+
+const UserListSkeleton = () => (
+  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {Array.from({ length: 6 }).map((_, i) => (
+      <Skeleton key={i} className="h-32 w-full" />
+    ))}
+  </div>
+);
+```
+
+## Error Boundaries
+
+```typescript
+// ✅ Good - Error boundary in error.tsx
+'use client';
+
+import { useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import * as Sentry from '@sentry/nextjs';
+
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+  
+  return (
+    <div className="flex min-h-[400px] flex-col items-center justify-center space-y-4">
+      <h2 className="text-2xl font-bold">Something went wrong!</h2>
+      <p className="text-muted-foreground">
+        We apologize for the inconvenience. Please try again.
+      </p>
+      <Button onClick={reset}>Try again</Button>
+    </div>
+  );
+}
+```
+
+## Dynamic Imports
+
+```typescript
+// ✅ Good - Dynamic loading for non-critical components
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const Chart = dynamic(() => import('@/components/chart'), {
+  loading: () => <Skeleton className="h-64 w-full" />,
+  ssr: false, // Only if component requires client-side APIs
+});
+
+export const Dashboard = () => {
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <Chart data={chartData} />
+    </div>
+  );
+};
+```
+
+## Image Optimization
+
+```typescript
+// ✅ Good - Optimized images
+import Image from 'next/image';
+
+export const UserAvatar = ({ user }: { user: User }) => {
+  return (
+    <Image
+      src={user.avatar || '/default-avatar.webp'}
+      alt={`${user.name}'s avatar`}
+      width={64}
+      height={64}
+      className="rounded-full"
+      priority={false} // Only true for above-the-fold images
+      sizes="(max-width: 768px) 64px, 64px"
+    />
+  );
+};
+```
+
+## Layout Patterns
+
+```typescript
+// ✅ Good - Layout component
+import { type ReactNode } from 'react';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Sidebar } from '@/components/sidebar';
+
+interface DashboardLayoutProps {
+  children: ReactNode;
+}
+
+export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <div className="flex">
+        <Sidebar className="w-64" />
+        <main className="flex-1 p-6">
+          {children}
+        </main>
+      </div>
+      <Footer />
+    </div>
+  );
+};
+```
+
+## Performance Optimizations
+
+```typescript
+// ✅ Good - Memoization when needed
+import { memo, useMemo } from 'react';
+
+interface ExpensiveListProps {
+  items: Item[];
+  filter: string;
+}
+
+export const ExpensiveList = memo(({ items, filter }: ExpensiveListProps) => {
+  const filteredItems = useMemo(() => {
+    return items.filter(item => 
+      item.name.toLowerCase().includes(filter.toLowerCase())
+    );
+  }, [items, filter]);
+  
+  return (
+    <div>
+      {filteredItems.map(item => (
+        <ItemCard key={item.id} item={item} />
+      ))}
+    </div>
+  );
+});
+
+ExpensiveList.displayName = 'ExpensiveList';
+```

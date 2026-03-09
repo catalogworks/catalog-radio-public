@@ -1,0 +1,15 @@
+query GetUserEmailSubscriptions($userId: String!) {
+  catalog_users(where: { id: { _eq: $userId } }) {
+    id
+    email_subscriptions {
+      created_at
+      id
+      subscribing {
+        id
+        handle
+        name
+        picture_uri
+      }
+    }
+  }
+}

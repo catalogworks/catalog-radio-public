@@ -1,0 +1,67 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# Rules for Forms
+
+- Use [react-hook-form](https://react-hook-form.com/) with `useForm()` for all forms
+- Use Zod schemas for validation, with `zodResolver` for type safety
+- Use the custom form primitives from `@/components/ui/Form`:
+- **Structure:**
+  - Wrap the form in `<Form {...form}>` and `<form onSubmit={form.handleSubmit(onSubmit)}>`
+  - Use `<FormField control={form.control} name="..." render={({ field }) => ( ... )} />` for each field
+  - Inside `render`, use `<FormItem>`, `<FormLabel>`, `<FormControl>`, and `<FormMessage>` for consistent layout and error display
+  - Use Shadcn UI/Radix UI components (e.g., `<Input>`, `<Checkbox>`) inside `<FormControl>`.
+  - Define form schemas in `@/constants/forms` using SCREAMING_SNAKE_CASE and export a [name]Values type inferred from the schema
+- Always use named exports for form components
+- Place static content and types outside the render function
+- Use the RORO pattern for component props
+- Handle errors and edge cases early, with user-friendly messages
+- For server actions, use `next-safe-action` and return typed `ActionResponse`
+- Use Suspense and error boundaries for client forms
+- Optimize for accessibility: use `aria-*` attributes and proper labeling
+- Use `useActionState` and `react-hook-form` together for server actions and optimistic UI
+
+---
+
+## Example
+
+```tsx
+// Components
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/Form";
+import { Input } from "@/components/ui/Input";
+
+// Hooks
+import { useForm } from "react-hook-form";
+
+// Utils
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+const EXAMPLE_SCHEMA = z.object({ email: z.string().email() });
+
+export const ExampleForm = ({ onSubmit }) => {
+  const form = useForm({ resolver: zodResolver(EXAMPLE_SCHEMA), defaultValues: { email: "" } });
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {/* ... */}
+      </form>
+    </Form>
+  );
+};
+```

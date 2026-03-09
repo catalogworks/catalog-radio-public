@@ -1,0 +1,99 @@
+query GetFeaturedItems($limit: Int) {
+  featured_items(order_by: { order: desc }, limit: $limit) {
+    id
+    type
+    order
+    description
+    title
+    url
+    image_uri
+    image_position
+    release {
+      id
+      title
+      artwork_uri
+      short_url
+      type
+      release_genre {
+        id
+        name
+      }
+      tags {
+        tag {
+          id
+          name
+        }
+      }
+      creator {
+        id
+        name
+        handle
+        is_label
+      }
+      release_collaborators {
+        id
+        type
+        collaborator_id
+        user {
+          id
+          name
+          handle
+        }
+      }
+      tracks(limit: 1, order_by: { order: asc }) {
+        id
+        track {
+          id
+          title
+          short_url
+          duration
+          price
+          mime_type
+          arweave_tx_id_compressed_audio
+          arweave_tx_id_artwork
+          is_playable
+          contract_address
+          nft_id
+          chain_id
+          artist {
+            id
+            name
+            handle
+            picture_uri
+            playback_limit
+            is_label
+          }
+          collaborators {
+            id
+            type
+            collaborator_id
+            user {
+              id
+              name
+              handle
+              picture_uri
+            }
+          }
+          release {
+            id
+            type
+            short_url
+            creator {
+              id
+              name
+              handle
+            }
+          }
+          token {
+            token_id
+          }
+        }
+      }
+      tracks_aggregate {
+        aggregate {
+          count
+        }
+      }
+    }
+  }
+}

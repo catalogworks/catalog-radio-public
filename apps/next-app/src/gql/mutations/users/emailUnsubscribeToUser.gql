@@ -1,0 +1,5 @@
+mutation EmailUnsubscribeToUser($emailSubscriptionId: uuid!) {
+  delete_email_subscriptions_by_pk(id: $emailSubscriptionId) {
+    id
+  }
+}

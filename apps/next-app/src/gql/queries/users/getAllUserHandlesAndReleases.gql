@@ -1,0 +1,18 @@
+query GetAllUserHandlesAndReleases {
+  catalog_users(where: {_or: [
+        {is_dev: {_eq: false }},
+        {is_c2_artist: {_eq: true }},
+        {is_label: {_eq: true }}
+      ]}) {
+    handle
+    releases(where: {chain_id: {_eq: 8453}}) {
+      short_url
+    }
+  }
+  tracks(where: {chain_id: {_is_null: true}}) {
+    artist {
+      handle
+    }
+    short_url
+  }
+}

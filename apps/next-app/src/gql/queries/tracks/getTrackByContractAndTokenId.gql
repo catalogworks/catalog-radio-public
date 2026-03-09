@@ -1,0 +1,22 @@
+query GetTrackByContractAndTokenId(
+  $contractAddress: String!
+  $tokenId: String!
+) { 
+  tracks(
+    where: {
+      contract_address: { _eq: $contractAddress }
+      nft_id: { _eq: $tokenId }
+    }
+  ) {
+    id
+    nft_id
+    contract_address
+    title
+    short_url
+    artist {
+      name
+      handle
+      playback_limit
+    }
+  }
+}

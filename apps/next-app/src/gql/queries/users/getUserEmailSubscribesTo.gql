@@ -1,0 +1,6 @@
+query GetUserEmailSubscribesTo($subscriberId: String!, $subscribingId: String!) {
+  email_subscriptions(where: {subscriber_id: {_eq: $subscriberId} subscribing_id: {_eq: $subscribingId}}) {
+    created_at
+    id
+  }
+}

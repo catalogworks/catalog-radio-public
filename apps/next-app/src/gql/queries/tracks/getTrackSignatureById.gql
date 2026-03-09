@@ -1,0 +1,8 @@
+query getTrackSignatureById($trackId: uuid!) {
+  tracks(where: { id: { _eq: $trackId } }) {
+    track_signatures {
+      signature
+      signed_token_data
+    }
+  }
+}

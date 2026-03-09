@@ -1,0 +1,11 @@
+mutation AddUserPaymentMethod(
+  $userPaymentMethod: user_payment_methods_insert_input!,
+  $userId: String!
+) {
+  delete_user_payment_methods(where: {user_id: {_eq: $userId}}) {
+    affected_rows
+  }
+  insert_user_payment_methods_one(object: $userPaymentMethod) {
+    user_id
+  }
+}

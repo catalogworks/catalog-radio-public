@@ -1,0 +1,6 @@
+query GetReferralCodeForUser($userId: String!) {
+  users_by_pk(id: $userId) {
+    id
+    referral_code
+  }
+}

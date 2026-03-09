@@ -1,0 +1,218 @@
+query GetUserHomepageCollection(
+  $userId: String!
+  $chainId: squidward_numeric!
+) {
+  users_by_pk(id: $userId) {
+    owned_cr_tokens(
+      where: {
+        chain_id: { _eq: $chainId }
+        cr_token: { creator: { _nilike: $userId } }
+      }
+      # distinct_on: cr_token_id
+      order_by: { purchased_at_timestamp: desc }
+      limit: 5
+    ) {
+      purchased_at_timestamp
+      cr_token_id
+      cr_token {
+        track {
+          id
+          title
+          price
+          duration
+          short_url
+          arweave_tx_id_artwork
+          arweave_tx_id_compressed_audio
+          is_playable
+          chain_id
+          nft_id
+          contract_address
+          artist {
+            id
+            name
+            handle
+            picture_uri
+            playback_limit
+            is_label
+          }
+          collaborators {
+            id
+            type
+            collaborator_id
+            user {
+              id
+              name
+              handle
+              picture_uri
+            }
+          }
+          release {
+            id
+            type
+            short_url
+            creator {
+              id
+              name
+              handle
+            }
+          }
+        }
+      }
+    }
+    owned_cr_albums(
+      where: {
+        chain_id: { _eq: $chainId }
+        cr_album: { creator: { _nilike: $userId } }
+      }
+      # distinct_on: cr_album_id
+      order_by: { purchased_at_timestamp: desc }
+      limit: 5
+    ) {
+      purchased_at_timestamp
+      cr_album_id
+      cr_album {
+        releases {
+          release {
+            id
+            title
+            artwork_uri
+            short_url
+            created_at
+            type
+            creator {
+              id
+              name
+              handle
+              is_label
+            }
+            release_collaborators {
+              id
+              type
+              collaborator_id
+              user {
+                id
+                name
+                handle
+              }
+            }
+            tracks(order_by: { order: asc }, limit: 1) {
+              id
+              track {
+                id
+                title
+                short_url
+                duration
+                price
+                mime_type
+                arweave_tx_id_compressed_audio
+                arweave_tx_id_artwork
+                is_playable
+                contract_address
+                nft_id
+                chain_id
+                artist {
+                  id
+                  name
+                  handle
+                  picture_uri
+                  playback_limit
+                  is_label
+                }
+                collaborators {
+                  id
+                  type
+                  collaborator_id
+                  user {
+                    id
+                    name
+                    handle
+                    picture_uri
+                  }
+                }
+                release {
+                  id
+                  type
+                  short_url
+                  creator {
+                    id
+                    name
+                    handle
+                  }
+                }
+                token {
+                  token_id
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    # owned_tokens(
+    #   where: { creator: { _nilike: $userId } },
+    #   limit: 5,
+    # ) {
+    #   track {
+    #     id
+    #     title
+    #     duration
+    #     short_url
+    #     ipfs_hash_lossy_audio
+    #     ipfs_hash_lossy_artwork
+    #     chain_id
+    #     nft_id
+    #     contract_address
+    #     artist {
+    #       id
+    #       name
+    #       handle
+    #       picture_uri
+    #       playback_limit
+    #       is_label
+    #     }
+    #     token {
+    #       token_id
+    #     }
+    #   }
+    # }
+    owned_cosign_tokens(
+      where: {
+        cosign_token: {
+          chain_id: { _eq: $chainId }
+          artist: { _nilike: $userId }
+        }
+      }
+      order_by: { purchased_at_timestamp: desc }
+      limit: 5
+    ) {
+      purchased_at_timestamp
+      cosign_token {
+        track {
+          id
+          title
+          duration
+          short_url
+          arweave_tx_id_compressed_audio
+          arweave_tx_id_artwork
+          ipfs_hash_lossy_audio
+          ipfs_hash_lossy_artwork
+          is_playable
+          chain_id
+          nft_id
+          contract_address
+          artist {
+            id
+            name
+            handle
+            picture_uri
+            playback_limit
+            is_label
+          }
+          token {
+            token_id
+          }
+        }
+      }
+    }
+  }
+}

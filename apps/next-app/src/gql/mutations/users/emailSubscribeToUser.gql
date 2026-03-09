@@ -1,0 +1,10 @@
+mutation EmailSubscribeToUser(
+  $subscriberId: String!
+  $subscriptionId: String!
+) {
+  insert_email_subscriptions_one(
+    object: { subscriber_id: $subscriberId, subscribing_id: $subscriptionId }
+  ) {
+    id
+  }
+}

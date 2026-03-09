@@ -1,0 +1,87 @@
+query GetDraftReleaseByUrl(
+  $idOrHandle: String!
+  $shortUrl: String!
+  $chainId: Int!
+) {
+  draft_releases(
+    where: {
+      chain_id: { _eq: $chainId }
+      short_url: { _ilike: $shortUrl }
+      _or: [
+        { creator: { handle: { _ilike: $idOrHandle } } }
+        { creator: { id: { _ilike: $idOrHandle } } }
+      ]
+    }
+  ) {
+    splits
+    id
+    title
+    price
+    label
+    type
+    payout_address
+    release_date
+    publish_date
+    description
+    artwork_uri
+    short_url
+    is_hidden_by_catalog
+    is_hidden_by_artist
+    album_id
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    collaborators
+    release_genre {
+      id
+      name
+    }
+    tags
+    draft_tracks(order_by: { order: asc }) {
+      order
+      draft_track {
+        id
+        title
+        ipfs_hash_audio
+        arweave_tx_id_artwork
+        arweave_tx_id_compressed_audio
+        arweave_tx_id_lossless_audio
+        arweave_tx_id_metadata
+        duration
+        release_date
+        publish_date
+        splits
+        is_playable
+        bpm
+        short_url
+        mime_type
+        price
+        payout_address
+        contract_address
+        nft_id
+        chain_id
+        artist {
+          id
+          name
+          handle
+          picture_uri
+          playback_limit
+          is_label
+          cr_contracts {
+            contract_address
+          }
+        }
+        collaborators
+        tags
+        draft_release {
+          id
+          type
+          short_url
+        }
+      }
+    }
+  }
+}

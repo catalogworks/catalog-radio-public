@@ -1,0 +1,11 @@
+mutation UpdateDraftRelease(
+  $releaseId: uuid!
+  $release: draft_releases_set_input!
+) {
+  update_draft_releases(where: { id: { _eq: $releaseId } }, _set: $release) {
+    affected_rows
+    returning {
+      id
+    }
+  }
+}

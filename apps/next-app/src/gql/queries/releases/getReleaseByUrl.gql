@@ -1,0 +1,153 @@
+query GetReleaseByUrl(
+  $idOrHandle: String!
+  $shortUrl: String!
+  $chainId: Int!
+) {
+  releases(
+    where: {
+      deleted_at: { _is_null: true }
+      chain_id: { _eq: $chainId }
+      _or: [
+        { short_url: { _ilike: $shortUrl } }
+        { private_url: { _ilike: $shortUrl } }
+      ]
+      _and: [
+        {
+          _or: [
+            { creator: { handle: { _ilike: $idOrHandle } } }
+            { creator: { id: { _ilike: $idOrHandle } } }
+          ]
+        }
+      ]
+    }
+  ) {
+    id
+    title
+    price
+    label
+    type
+    payout_address
+    release_date
+    publish_date
+    is_live
+    private_url
+    description
+    background_uri
+    artwork_uri
+    short_url
+    contract_address
+    theme
+    is_hidden_by_catalog
+    is_hidden_by_artist
+    album_id
+    album_mint_configurations {
+      transaction_id
+    }
+    cr_album {
+      cr_album_purchaseds {
+        recipient
+      }
+    }
+    release_album_ids {
+      cr_album {
+        cr_album_purchaseds {
+          recipient
+        }
+      }
+    }
+    creator {
+      id
+      name
+      handle
+      is_label
+      cr_contracts(where: { chain_id: { _eq: $chainId } }) {
+        crc {
+          is_referral_reward_enabled
+        }
+      }
+    }
+    release_collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+        picture_uri
+      }
+    }
+    release_genre {
+      id
+      name
+    }
+    tags {
+      tag {
+        id
+        name
+      }
+    }
+    tracks(order_by: { order: asc }) {
+      order
+      track {
+        id
+        title
+        ipfs_hash_audio
+        arweave_tx_id_artwork
+        arweave_tx_id_compressed_audio
+        arweave_tx_id_lossless_audio
+        arweave_tx_id_metadata
+        duration
+        release_date
+        publish_date
+        is_playable
+        bpm
+        short_url
+        mime_type
+        price
+        payout_address
+        contract_address
+        nft_id
+        chain_id
+        artist {
+          id
+          name
+          handle
+          picture_uri
+          playback_limit
+          is_label
+          cr_contracts {
+            contract_address
+          }
+        }
+        collaborators {
+          id
+          type
+          collaborator_id
+          user {
+            id
+            name
+            handle
+            picture_uri
+          }
+        }
+        tags {
+          tag {
+            id
+            name
+          }
+        }
+        release {
+          id
+          type
+          short_url
+        }
+        cr_token {
+          cr_token_purchaseds {
+            recipient
+          }
+        }
+      }
+    }
+  }
+}

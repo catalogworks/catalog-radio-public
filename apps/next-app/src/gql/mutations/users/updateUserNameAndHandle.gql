@@ -1,0 +1,11 @@
+mutation UpdateUserNameAndHandle(
+  $userId: String!
+  $user: users_set_input!
+) {
+  update_users_by_pk(
+    pk_columns: { id: $userId }
+    _set: $user
+  ) {
+    id
+  }
+}

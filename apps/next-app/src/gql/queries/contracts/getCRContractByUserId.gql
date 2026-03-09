@@ -1,0 +1,14 @@
+query GetCRContractByUserId($userId: String!, $chainId: Int!) {
+  cr_contracts(
+    where: {
+      _and: [
+        { chain_id: { _eq: $chainId } }
+        { user_id: { _eq: $userId } }
+      ]
+    }
+  ) {
+    contract_address
+    chain_id
+    user_id
+  }
+}

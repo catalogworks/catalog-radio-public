@@ -1,0 +1,186 @@
+fragment FeedTrackDetails on tracks {
+  id
+  title
+  short_url
+  arweave_tx_id_artwork
+  arweave_tx_id_compressed_audio
+  is_playable
+  mime_type
+  duration
+  price
+  chain_id
+  nft_id
+  contract_address
+  artist {
+    ...TrackArtist
+  }
+  collaborators {
+    id
+    type
+    collaborator_id
+    user {
+      id
+      name
+      handle
+      picture_uri
+    }
+  }
+  release {
+    id
+    type
+    short_url
+    release_genre {
+      id
+      name
+    }
+    tags {
+      tag {
+        id
+        name
+      }
+    }
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    release_collaborators {
+      ...ReleaseCollaborator
+    }
+  }
+  tags {
+    tag {
+      id
+      name
+    }
+  }
+  token {
+    token_id
+    cosign_tokens {
+      id
+    }
+  }
+}
+
+fragment FeedReleaseFields on releases {
+  id
+  title
+  artwork_uri
+  short_url
+  type
+  price
+  album_id
+  created_at
+  publish_date
+  release_date
+  release_genre {
+    id
+    name
+  }
+  tags {
+    tag {
+      id
+      name
+    }
+  }
+  creator {
+    id
+    name
+    handle
+    is_label
+    picture_uri
+  }
+  release_collaborators {
+    ...ReleaseCollaborator
+  }
+  tracks(order_by: { order: asc }, limit: 1, where: { track: { is_playable: { _eq: true } } } ) {
+    id
+    track {
+      ...FeedTrackDetails
+    }
+  }
+}
+
+query GetFeedByUserId(
+  $followerIds: [String!]
+  $pageSize: Int!
+  $albumCursor: squidward_timestamptz!
+  $tokenCursor: squidward_timestamptz!
+  $releaseCursor: timestamptz!
+  $chainId: Int!
+  $chainIdSquidward: squidward_numeric!
+) {
+  squidward_ {
+    cr_album_purchased(
+      limit: $pageSize
+      order_by: { purchased_at_timestamp: desc }
+      where: {
+        chain_id: { _eq: $chainIdSquidward }
+        recipient: { _in: $followerIds }
+        purchased_at_timestamp: { _lt: $albumCursor }
+      }
+    ) {
+      purchased_at_timestamp
+      recipient_user {
+        handle
+        id
+        name
+        is_label
+        picture_uri
+        referral_code
+      }
+      cr_album {
+        releases {
+          release {
+            ...FeedReleaseFields
+          }
+        }
+      }
+    }
+    cr_token_purchased(
+      limit: $pageSize
+      order_by: { purchased_at_timestamp: desc }
+      where: {
+        chain_id: { _eq: $chainIdSquidward }
+        recipient: { _in: $followerIds }
+        purchased_at_timestamp: { _lt: $tokenCursor }
+      }
+    ) {
+      purchased_at_timestamp
+      recipient_user {
+        handle
+        id
+        name
+        is_label
+        picture_uri
+        referral_code
+      }
+      cr_token {
+        track {
+          ...FeedTrackDetails
+        }
+      }
+    }
+  }
+  releases(
+    limit: $pageSize
+    order_by: { publish_date: desc }
+    where: {
+      chain_id: { _eq: $chainId }
+      _or: [
+        { creator_id: { _in: $followerIds } }
+        {
+          release_collaborators: {
+            collaborator_id: { _in: $followerIds }
+            type: { _eq: Artist }
+          }
+        }
+      ]
+      publish_date: { _lt: $releaseCursor }
+      is_hidden_by_artist: { _eq: false }
+    }
+  ) {
+    ...FeedReleaseFields
+  }
+}

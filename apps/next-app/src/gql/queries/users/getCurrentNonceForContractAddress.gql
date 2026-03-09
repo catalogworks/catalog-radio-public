@@ -1,0 +1,28 @@
+query GetCurrentNonceForContractAddress($contractAddress: String!, $releaseId: uuid) {
+  cr_contracts(where: { contract_address: { _eq: $contractAddress } }) {
+    contract_address
+    current_nonce
+    current_album_nonce
+    current_album_payout_nonce
+    current_token_payout_nonce
+    current_token_id
+  }
+
+  collection_signatures_aggregate {
+    aggregate {
+      max {
+        nonce
+      }
+    }
+  }
+  releases(where: {id: {_eq: $releaseId}}) {
+    id
+    album_id
+    tracks {
+      track {
+        id
+        nft_id
+      }
+    }
+  }
+}

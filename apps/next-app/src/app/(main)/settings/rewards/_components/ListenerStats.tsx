@@ -1,0 +1,79 @@
+"use client";
+
+// Components
+import { Text, Heading } from "@/components/ui/Typography";
+import { Skeleton } from "@/components/ui/Skeleton";
+
+// Hooks
+import { useUser } from "@/store/UserContext";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+
+// Types
+import type { Address } from "viem";
+
+// Utils
+import { getUserSettingsListenerStatsQueryOptions } from "@/utils/queries/users";
+import { formatCrcSalesToUsd } from "@/utils/strings";
+
+export const ListenerStats = () => {
+  const { userId, jwt } = useUser();
+
+  const { data, isLoading } = useQuery(
+    getUserSettingsListenerStatsQueryOptions(userId as Address, jwt),
+  );
+
+  const stats = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+
+    let crAlbumForArtist =
+      data.cr_album_purchased_aggregate?.aggregate?.sum
+        ?.value_received_by_artist ?? 0;
+    let crAlbumForReferral =
+      data.cr_album_purchased_aggregate?.aggregate?.sum
+        ?.value_received_by_referral0 ?? 0;
+
+    let crTokenForArtist =
+      data.cr_token_purchased_aggregate?.aggregate?.sum
+        ?.value_received_by_artist ?? 0;
+    let crTokenForReferral =
+      data.cr_token_purchased_aggregate?.aggregate?.sum
+        ?.value_received_by_referral0 ?? 0;
+
+    const formattedArtistSales = formatCrcSalesToUsd(
+      crAlbumForArtist + crTokenForArtist,
+    ).formattedSales;
+    const formattedReferralSales = formatCrcSalesToUsd(
+      crAlbumForReferral + crTokenForReferral,
+    ).formattedSales;
+    return {
+      value_received_by_artist: formattedArtistSales,
+      value_received_by_referral0: formattedReferralSales,
+    };
+  }, [data]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex gap-4">
+        <div className="flex flex-col gap-2 bg-card px-4 py-5 rounded-lg flex-1">
+          <Text variant="caption">Earned through referrals</Text>
+          {isLoading ? (
+            <Skeleton className="w-16 h-8 rounded-xl" />
+          ) : (
+            <Heading as="h2">{stats?.value_received_by_referral0}</Heading>
+          )}
+        </div>
+        <div className="flex flex-col gap-2 bg-card px-4 py-5 rounded-lg flex-1">
+          <Text variant="caption">Generated for artists</Text>
+          {isLoading ? (
+            <Skeleton className="w-16 h-8 rounded-xl" />
+          ) : (
+            <Heading as="h2">{stats?.value_received_by_artist}</Heading>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

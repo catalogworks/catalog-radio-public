@@ -1,0 +1,8 @@
+mutation UpdateDraftTracks($updates: [draft_tracks_updates!]!) {
+  update_draft_tracks_many(updates: $updates) {
+    affected_rows
+    returning {
+      id
+    }
+  }
+}

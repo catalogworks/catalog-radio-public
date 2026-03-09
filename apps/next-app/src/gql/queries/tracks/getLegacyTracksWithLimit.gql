@@ -1,0 +1,35 @@
+query GetLegacyTracksWithLimit(
+  $handle: String!
+  $limit: Int = 15
+  $offset: Int = 0
+) {
+  tracks(
+    where: {
+      artist: { handle: { _eq: $handle } }
+      chain_id: { _is_null: true }
+    }
+    order_by: { created_at: desc }
+    limit: $limit
+    offset: $offset
+  ) {
+    id
+    title
+    short_url
+    duration
+    ipfs_hash_lossy_artwork
+    ipfs_hash_lossy_audio
+    is_playable
+    created_at
+    chain_id
+    nft_id
+    contract_address
+    artist {
+      id
+      name
+      handle
+      picture_uri
+      playback_limit
+      is_label
+    }
+  }
+}

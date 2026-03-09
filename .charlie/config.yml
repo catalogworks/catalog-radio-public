@@ -1,0 +1,32 @@
+# Charlie Labs — project-level configuration
+# Docs: https://docs.charlielabs.ai/config
+#
+# NOTE: Secrets **MUST** be provided via environment variables.  
+# e.g. `export OPENAI_API_KEY="..."` or use Doppler for secrets management
+# **Never** commit real API keys or other sensitive values to source control.
+
+################################################################################
+# Files & directories Charlie should skip when reviewing / editing
+################################################################################
+ignorePatterns:
+  # lockfiles handled by tooling other than npm/yarn
+  - "**/bun.lockb"              # Bun lockfile (not ignored by default)
+  - "**/pnpm-lock.yaml"         # PNPM lockfile (not ignored by default)
+  - "**/*.patch"                # Generated patch files
+  # static build artifacts (already git-ignored for Next.js, but included for clarity)
+  - "apps/**/.next"
+  - "apps/**/dist"
+  # any additional large assets that don’t need review
+  - "**/*.mp3"
+  - "**/*.ttf"
+  - "**/*.woff2"
+  - "**/*.svg"
+  - "**/*.png"
+
+################################################################################
+# Commands Charlie can use to validate changes before committing
+# They are executed from the repo root (`$PWD` = repository root).
+################################################################################
+checkCommands:
+  lint: pnpm --filter next-app lint # Lint the Next.js frontend (Biome)
+  test: bun test # Unit tests for the next-app (Bun test runner)

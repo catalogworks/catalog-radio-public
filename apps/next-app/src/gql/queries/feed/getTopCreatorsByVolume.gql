@@ -1,0 +1,30 @@
+query GetTopCreatorsByVolume(
+  $userId: String!
+  $limit: Int!
+  $timePeriod: squidward_timestamptz!
+  $chainId: squidward_numeric!
+) {
+  squidward_ {
+    cr_contract(
+      where: {
+        chain_id: { _eq: $chainId }
+        cr_album_purchaseds: { purchased_at_timestamp: { _gte: $timePeriod } }
+      },
+      order_by: { cr_album_purchaseds_aggregate: { count: desc } },
+      limit: $limit
+    ) {
+      crc {
+        user {
+          handle
+          id
+          picture_uri
+          name
+          is_label
+          followers(where: { follower_id: { _eq: $userId } }) {
+            id
+          }
+        }
+      }
+    }
+  }
+}

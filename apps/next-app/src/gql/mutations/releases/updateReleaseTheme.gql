@@ -1,0 +1,8 @@
+mutation UpdateReleaseTheme($releaseId: uuid!, $theme: jsonb!) {
+  update_releases_by_pk(
+    pk_columns: { id: $releaseId }
+    _set: { theme: $theme }
+  ) {
+    theme
+  }
+}

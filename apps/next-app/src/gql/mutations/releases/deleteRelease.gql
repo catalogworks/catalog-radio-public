@@ -1,0 +1,8 @@
+mutation DeleteRelease($id: uuid) {
+  update_releases(
+    where: {id: {_eq: $id}},
+    _set: { deleted_at: "now()" }
+  ) {
+    affected_rows
+  }
+}

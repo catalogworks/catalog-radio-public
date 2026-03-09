@@ -1,0 +1,6 @@
+query GetUserByReferralCode($referralCode: String!) {
+  catalog_users(where: {referral_code: {_eq: $referralCode}}) {
+    id
+    referral_code
+  }
+}

@@ -1,0 +1,68 @@
+query GetLegacyTrackByUrl(
+  $idOrHandle: String!
+  $trackShortUrl: String!
+  $chainId: squidward_numeric!
+) {
+  tracks(
+    where: {
+      artist: { handle: { _eq: $idOrHandle } }
+      short_url: { _eq: $trackShortUrl }
+    }
+  ) {
+    id
+    title
+    mime_type
+    short_url
+    duration
+    description
+    ipfs_hash_lossy_artwork
+    ipfs_hash_lossy_audio
+    opted_out_of_cosigns
+    private
+    is_playable
+    contract_address
+    payout_address
+    nft_id
+    chain_id
+    artist {
+      id
+      name
+      handle
+      playback_limit
+      is_label
+      cr_contracts {
+        contract_address
+      }
+    }
+    token {
+      token_id
+      created_at_block_timestamp
+      creator
+      token_contract
+      owner
+      cnft {
+        royalty_payout_address
+      }
+      cosign_tokens(where: { chain_id: { _eq: $chainId } }) {
+        cosigners
+        cosigns(order_by: { purchased_at_timestamp: desc }) {
+          amount
+          buyer
+          purchased_at_timestamp
+        }
+        artist_payout_address
+        cosign_contract_address
+        metadata
+        token_uri
+      }
+      currentV2Auction {
+        seller
+        status
+      }
+      currentV3Auction {
+        seller
+        status
+      }
+    }
+  }
+}

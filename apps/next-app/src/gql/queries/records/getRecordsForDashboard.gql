@@ -1,0 +1,233 @@
+query GetRecordsForDashboard($userId: String!, $chainId: Int!) {
+  users_by_pk(id: $userId) {
+    is_onboarded_to_referral_rewards
+  }
+  cr_contracts(
+    where: { user: { id: { _eq: $userId } }, chain_id: { _eq: $chainId } }
+  ) {
+    crc {
+      total_value_received_by_artist
+      contract_address
+    }
+  }
+  draft_releases(
+    order_by: { created_at: desc }
+    where: {
+      deleted_at: { _is_null: true }
+      chain_id: { _eq: $chainId }
+      creator_id: { _eq: $userId }
+    }
+  ) {
+    id
+    title
+    artwork_uri
+    collaborators
+    created_at
+    short_url
+    type
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    draft_tracks {
+      draft_track_id
+    }
+  }
+  releases(
+    where: {
+      deleted_at: { _is_null: true }
+      chain_id: { _eq: $chainId }
+      _or: [
+        { creator: { id: { _eq: $userId } } }
+        { release_collaborators: { user: { id: { _eq: $userId } } } }
+      ]
+    }
+    order_by: { release_date: desc }
+  ) {
+    id
+    title
+    artwork_uri
+    short_url
+    type
+    is_live
+    created_at
+    release_date
+    is_hidden_by_artist
+    is_hidden_by_catalog
+    private_url
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    splits {
+      split_address
+      split
+    }
+    release_collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+        picture_uri
+      }
+    }
+    release_album_ids {
+      cr_album {
+        album_id
+        total_purchased
+        total_value_received_by_artist
+        cr_album_purchaseds {
+          recipient
+          purchased_at_timestamp
+          referral0
+        }
+      }
+    }
+    tracks {
+      id
+      track {
+        id
+        title
+        created_at
+        short_url
+        arweave_tx_id_artwork
+        mime_type
+        nft_id
+        chain_id
+        private
+        is_hidden_by_catalog
+        cr_album_archived {
+          total_purchased
+          total_value_received_by_artist
+          cr_album_purchaseds {
+            recipient
+            purchased_at_timestamp
+            referral0
+          }
+        }
+        splits {
+          split
+          split_address
+        }
+        artist {
+          id
+          name
+          handle
+          is_label
+        }
+        collaborators {
+          id
+          type
+          collaborator_id
+          user {
+            id
+            name
+            handle
+            picture_uri
+          }
+        }
+        release {
+          id
+          title
+          short_url
+          creator {
+            id
+          }
+        }
+        cr_token {
+          token_id
+          total_purchased
+          total_value_received_by_artist
+          cr_token_purchaseds {
+            recipient
+            purchased_at_timestamp
+            referral0
+          }
+        }
+      }
+    }
+  }
+  # Archived tracks
+  tracks(
+    where: {
+      _or: [
+        {
+          archived_album_id: { _is_null: false }
+          _or: [
+            { artist_id: { _eq: $userId } }
+            { collaborators: { user: { id: { _eq: $userId } } } }
+          ]
+        }
+        {
+          release_tracks_aggregate: { count: { predicate: { _eq: 0 } } }
+          _or: [
+            { artist_id: { _eq: $userId } }
+            { collaborators: { user: { id: { _eq: $userId } } } }
+          ]
+          contract_address: { _is_null: false }
+          chain_id: { _eq: $chainId }
+        }
+      ]
+    }
+  ) {
+    cr_token {
+      total_purchased
+      total_value_received_by_artist
+      cr_token_purchaseds {
+        recipient
+        purchased_at_timestamp
+        referral0
+      }
+    }
+    cr_album_archived {
+      total_purchased
+      total_value_received_by_artist
+      cr_album_purchaseds {
+        recipient
+        purchased_at_timestamp
+        referral0
+      }
+    }
+    artist {
+      id
+      name
+      handle
+      is_label
+    }
+    id
+    title
+    short_url
+    arweave_tx_id_artwork
+    mime_type
+    nft_id
+    created_at
+    chain_id
+    private
+    is_hidden_by_catalog
+    splits {
+      split_address
+      split
+    }
+    collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+        picture_uri
+      }
+    }
+    release {
+      id
+    }
+  }
+}

@@ -1,0 +1,25 @@
+mutation CreateDraftRelease($release: draft_releases_insert_input!) {
+  insert_draft_releases_one(
+    object: $release
+    on_conflict: {
+      constraint: draft_releases_pkey
+      update_columns: [
+        title
+        artwork_uri
+        type
+        label
+        price
+        description
+        genre
+        release_date
+        publish_date
+        payout_address
+        splits
+        tags
+        description
+      ]
+    }
+  ) {
+    id
+  }
+}

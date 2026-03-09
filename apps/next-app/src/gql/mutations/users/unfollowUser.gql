@@ -1,0 +1,5 @@
+mutation UnfollowUser($followId: uuid!) {
+  delete_follows_by_pk(id: $followId) {
+    id
+  }
+}

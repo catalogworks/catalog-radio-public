@@ -1,0 +1,9 @@
+query GetTrackIdByUrl($handle: String!, $shortUrl: String!) {
+  tracks (
+    where: {
+      short_url: { _eq: $shortUrl }
+      artist: { handle: { _eq: $handle }}
+    }) {
+    id
+  }
+}

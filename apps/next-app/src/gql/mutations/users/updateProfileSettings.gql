@@ -1,0 +1,20 @@
+mutation UpdateProfileSettings(
+  $userId: String!
+  $settings: users_set_input!
+  $links: [links_insert_input!]!
+) {
+  delete_links(where: { user_id: { _eq: $userId }}) {
+    affected_rows
+  }
+  insert_links(objects: $links) {
+    returning {
+      id
+    }
+  }
+  update_users_by_pk(
+    pk_columns: { id: $userId }
+    _set: $settings
+  ) {
+    id
+  }
+}

@@ -1,0 +1,10 @@
+query GetCollectionSignaturesByUserId($userId: String!, $chainId: Int!) {
+  collection_signatures(
+    where: {
+      creator_id: { _eq: $userId }
+      chain_id: {_eq: $chainId}
+    }) {
+    signed_token_data
+    signature
+  }
+}

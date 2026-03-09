@@ -1,0 +1,71 @@
+query GetReleaseMetadataByUrl(
+  $idOrHandle: String!
+  $shortUrl: String!
+  $chainId: Int!
+) {
+  releases(
+    where: {
+      chain_id: { _eq: $chainId }
+      deleted_at: {_is_null: true},
+      _and: [
+        {
+          _or: [
+            { creator: { handle: { _ilike: $idOrHandle } } }
+            { creator: { id: { _ilike: $idOrHandle } } }
+          ]
+        }
+        {
+          _or: [
+            { short_url: { _ilike: $shortUrl } }
+            { private_url: { _ilike: $shortUrl } }
+          ]
+        }
+      ]
+    }
+  ) {
+    id
+    title
+    price
+    label
+    type
+    payout_address
+    is_hidden_by_artist
+    is_live
+    release_date
+    publish_date
+    description
+    artwork_uri
+    short_url
+    creator {
+      id
+      name
+      handle
+      is_label
+    }
+    release_collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+        picture_uri
+      }
+    }
+    tracks_aggregate {
+      aggregate {
+        count
+      }
+    }
+  }
+  privateReleases: releases(
+    where: {
+      private_url: { _eq: $shortUrl }
+      creator: { handle: { _eq: $idOrHandle } }
+    }
+  ) {
+    id
+    private_url
+  }
+}

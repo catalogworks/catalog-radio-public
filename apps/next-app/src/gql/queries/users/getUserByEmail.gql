@@ -1,0 +1,6 @@
+query GetUserByEmail($email: String!) {
+  catalog_users(where: { email: { _eq: $email } }) {
+    id
+  }
+}
+

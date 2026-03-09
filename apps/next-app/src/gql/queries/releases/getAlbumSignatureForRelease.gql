@@ -1,0 +1,12 @@
+query GetAlbumSignatureForRelease($releaseId: uuid!) {
+  album_mint_configurations(where:
+    { release_id: {_eq: $releaseId} },
+  ){
+    transaction_id
+    max_token_id
+    release_id
+    signed_token_data
+    signed_token_data_json
+    signature
+  }
+}

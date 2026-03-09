@@ -1,0 +1,27 @@
+mutation GrantCreatorAccess(
+  $userId: String!
+  $isArtist: Boolean!
+  $isLabel: Boolean!
+) {
+  update_users_by_pk(
+    pk_columns: { id: $userId }
+    _set: {
+      accepted_tos: true
+      isArtist: $isArtist
+      is_c2_artist: $isArtist
+      is_label: $isLabel
+    }
+  ) {
+    id
+    name
+    handle
+    picture_uri
+    email
+    isAdmin
+    isCurator
+    isArtist
+    is_c2_artist
+    is_label
+    is_onboarded
+  }
+}

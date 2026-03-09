@@ -1,0 +1,11 @@
+mutation AddFeaturedItem($featuredItem: featured_items_insert_input!) {
+  insert_featured_items_one(object: $featuredItem) {
+    id
+    type
+    title
+    image_position
+    release {
+      title
+    }
+  }
+}

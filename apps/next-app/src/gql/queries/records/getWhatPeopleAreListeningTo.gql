@@ -1,0 +1,92 @@
+query GetWhatPeopleAreListeningTo($releaseIds: [uuid!]!, $listenerIds: [String!]!) {
+  releases(where: { id: { _in: $releaseIds } }) {
+    id
+    title
+    artwork_uri
+    short_url
+    created_at
+    type
+    is_hidden_by_artist
+    is_hidden_by_catalog
+    type
+    creator {
+      id
+      name
+      handle
+      is_label
+      picture_uri
+      playback_limit
+    }
+    release_collaborators {
+      id
+      type
+      collaborator_id
+      user {
+        id
+        name
+        handle
+        picture_uri
+        referral_code
+      }
+    }
+    tracks(order_by: { order: asc }, limit: 1 ) {
+      id
+      track {
+        id
+        title
+        short_url
+        duration
+        price
+        mime_type
+        arweave_tx_id_compressed_audio
+        arweave_tx_id_artwork
+        is_playable
+        contract_address
+        nft_id
+        chain_id
+        private
+        release {
+          id
+          type
+          short_url
+          type
+          creator {
+            id
+            name
+            handle
+          }
+        }
+
+        artist {
+          id
+          name
+          handle
+          picture_uri
+          playback_limit
+          is_label
+        }
+        collaborators {
+          id
+          type
+          collaborator_id
+          user {
+            id
+            name
+            handle
+            picture_uri
+          }
+        }
+        token {
+          token_id
+        }
+      }
+    }
+  }
+  catalog_users(where: { id: { _in: $listenerIds } }) {
+    id
+    name
+    handle
+    picture_uri
+    referral_code
+  }
+}

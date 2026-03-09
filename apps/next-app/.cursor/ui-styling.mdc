@@ -1,0 +1,155 @@
+---
+description: 
+globs: *.tsx
+alwaysApply: false
+---
+# UI & Styling Guidelines
+
+## Core Principles
+
+- Use Shadcn UI (or Radix UI if there's no Shadcn component) for components and styling
+- Create new component variants if identical styles are used in multiple places
+- Implement responsive design with Tailwind CSS
+- Prefer pure Tailwind classes instead of mixing in conditional JavaScript where possible
+- Use Tailwind Merge (`cn` utility) for conditional classes
+- Use subtle animations for components that appear or disappear
+- Follow accessibility best practices
+- Use semantic HTML
+- Optimize for Web Vitals (LCP, CLS, FID)
+
+## Responsive Design Patterns
+
+### Mobile-First Approach
+
+```typescript
+// ✅ Good - Mobile-first responsive design
+export const ResponsiveGrid = ({ children }: { children: ReactNode }) => {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {children}
+    </div>
+  );
+};
+```
+
+### Container and Layout Patterns
+
+```typescript
+// ✅ Good - Consistent container patterns
+export const PageContainer = ({ children }: { children: ReactNode }) => {
+  return (
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {children}
+    </div>
+  );
+};
+
+export const Section = ({ children, className }: SectionProps) => {
+  return (
+    <section className={cn('py-12 lg:py-16', className)}>
+      {children}
+    </section>
+  );
+};
+```
+
+## Conditional Styling
+
+### Using cn Utility with Conditions
+
+```typescript
+// ✅ Good - Conditional classes with cn utility
+import { cn } from '@/utils/class-names';
+
+export const StatusBadge = ({ status, children }: StatusBadgeProps) => {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+        {
+          'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300': 
+            status === 'active',
+          'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300': 
+            status === 'inactive',
+          'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300': 
+            status === 'pending',
+        }
+      )}
+    >
+      {children}
+    </span>
+  );
+};
+
+// ✅ Good - Complex conditional styling
+export const Card = ({ variant, size, isActive, className, children }: CardProps) => {
+  return (
+    <div
+      className={cn(
+        // Base styles
+        'rounded-lg border bg-card text-card-foreground shadow-sm',
+        // Variant styles
+        {
+          'border-primary bg-primary/5': variant === 'primary',
+          'border-destructive bg-destructive/5': variant === 'destructive',
+        },
+        // Size styles
+        {
+          'p-4': size === 'sm',
+          'p-6': size === 'default',
+          'p-8': size === 'lg',
+        },
+        // State styles
+        {
+          'ring-2 ring-primary ring-offset-2': isActive,
+          'opacity-60': !isActive,
+        },
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+};
+```
+
+## Animation and Transitions
+
+```typescript
+// ✅ Good - Subtle animations with Tailwind
+export const AnimatedCard = ({ isVisible, children }: AnimatedCardProps) => {
+  return (
+    <div
+      className={cn(
+        'transform transition-all duration-300 ease-in-out',
+        isVisible 
+          ? 'opacity-100 translate-y-0 scale-100' 
+          : 'opacity-0 translate-y-4 scale-95'
+      )}
+    >
+      {children}
+    </div>
+  );
+};
+
+export const LoadingButton = ({ isLoading, children, ...props }: LoadingButtonProps) => {
+  return (
+    <Button
+      className={cn(
+        'relative inline-flex items-center justify-center transition-all duration-200',
+        'disabled:opacity-50 disabled:cursor-not-allowed',
+        isLoading && 'text-transparent'
+      )}
+      disabled={isLoading}
+      {...props}
+    >
+      {children}
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        </div>
+      )}
+    </Button>
+  );
+};
+```

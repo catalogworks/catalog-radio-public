@@ -1,0 +1,21 @@
+query GetUserSettingsListenerStats($userId: String!, $chainId: squidward_numeric!) {
+  squidward_ {
+    cr_album_purchased_aggregate(where:{chain_id:{_eq: $chainId} referral0:{_eq: $userId}}) {
+      aggregate {
+        sum {
+          value_received_by_artist
+          value_received_by_referral0
+        }
+      }
+    }
+
+    cr_token_purchased_aggregate(where:{chain_id:{_eq: $chainId} referral0:{_eq: $userId}}) {
+      aggregate {
+        sum {
+          value_received_by_artist
+          value_received_by_referral0
+        }
+      }
+    }
+  }
+}

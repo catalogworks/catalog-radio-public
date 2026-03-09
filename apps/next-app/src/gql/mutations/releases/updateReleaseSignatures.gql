@@ -1,0 +1,29 @@
+mutation UpdateReleaseSignatures(
+    $trackIds: [uuid!]!
+    $trackSignatures: [track_signatures_insert_input!]!,
+    $releaseIds: [uuid!]!,
+    $albumSignatures: [album_mint_configurations_insert_input!]!,
+    $collectionSignatures: [collection_signatures_insert_input!]!
+) {
+  delete_track_signatures(where: { track_id: { _in: $trackIds } }) {
+    affected_rows
+  }
+  delete_album_mint_configurations(where: { release_id: { _in: $releaseIds } }) {
+    affected_rows
+  }
+  insert_track_signatures(
+    objects: $trackSignatures,
+    on_conflict: {
+      constraint: track_signatures_pkey,
+      update_columns: [signature, transaction_hash, signed_token_data]
+    }
+  ) {
+    affected_rows
+  }
+  insert_album_mint_configurations(objects: $albumSignatures) {
+    affected_rows
+  }
+  insert_collection_signatures(objects: $collectionSignatures) {
+    affected_rows
+  }
+}

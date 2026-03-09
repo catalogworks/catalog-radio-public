@@ -1,0 +1,16 @@
+mutation UpdateUserEmail($userId: String!, $email: String!) {
+  update_users_by_pk(pk_columns: { id: $userId }, _set: { email: $email }) {
+    id
+    name
+    handle
+    picture_uri
+    email
+    isAdmin
+    isCurator
+    isArtist
+    is_c2_artist
+    is_label
+    invited_by
+    is_onboarded
+  }
+}

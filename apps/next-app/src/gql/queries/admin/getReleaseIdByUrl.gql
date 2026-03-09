@@ -1,0 +1,10 @@
+query GetReleaseIdByUrl($handle: String!, $shortUrl: String!, $chainId: Int = 8453) {
+  releases (
+    where: {
+      short_url: { _eq: $shortUrl }
+      creator: { handle: { _eq: $handle }}
+      chain_id: { _eq: $chainId }
+    }) {
+    id
+  }
+}

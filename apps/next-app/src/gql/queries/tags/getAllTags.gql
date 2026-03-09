@@ -1,0 +1,6 @@
+query GetAllTags {
+  tags(order_by: { name: asc }) {
+    id
+    name
+  }
+}

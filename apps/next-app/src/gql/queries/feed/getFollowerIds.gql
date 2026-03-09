@@ -1,0 +1,9 @@
+query GetFollowerIds($userId: String!) {
+  users_by_pk(id: $userId) {
+    following {
+      following {
+        id
+      }
+    }
+  }
+}

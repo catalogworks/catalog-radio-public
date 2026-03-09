@@ -1,0 +1,684 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-muted;
+    @apply antialiased;
+  }
+  :root {
+    --background: #1e1e1e;
+    --foreground: #fafafa;
+    --foreground-dim: #bcbcbc;
+    --card: #262626;
+    --card-foreground: #fafafa;
+    --popover: #3a3a3a;
+    --popover-foreground: #fafafa;
+    --primary: #fafafa;
+    --primary-foreground: #171717;
+    --primary-hover: #c6c6c6;
+    --primary-active: #7b7b7b;
+    --secondary: #262626;
+    --secondary-foreground: #fafafa;
+    --secondary-hover: #303030;
+    --secondary-active: #3a3a3a;
+    --muted: #3a3a3a;
+    --muted-foreground: #a3a3a3;
+    --accent: #3a3a3a;
+    --accent-foreground: #c6c6c6;
+    --destructive: #e57b7a;
+    --destructive-foreground: #fafafa;
+    --border: #303030;
+    --ring: #a3a3a3;
+    --brand: #f5f89e;
+    --success: #6cb587;
+    --input: #303030;
+    --input-brighter: #737373;
+    --sidebar-background: #1e1e1e;
+    --sidebar-foreground: #fafafa;
+    --sidebar-primary: #fafafa;
+    --sidebar-primary-foreground: #171717;
+    --sidebar-accent: #3a3a3a;
+    --sidebar-accent-foreground: #fafafa;
+    --sidebar-border: #303030;
+    --sidebar-ring: #a3a3a3;
+
+    /* Privy theme color overrides */
+    --privy-color-foreground: #fafafa !important;
+    --privy-color-foreground-2: #fafafa !important;
+    --privy-color-foreground-3: #999999 !important;
+    --privy-color-foreground-4: #666666 !important;
+    --privy-color-background-2: #424242 !important;
+    --privy-color-foreground-disabled: #a3a3a3 !important;
+    --privy-border-radius-sm: 12px !important;
+
+    /* Custom release page palette colors (defaults to theme colors) */
+    --palette-background: var(--background);
+    --palette-foreground: var(--foreground);
+    --palette-foreground-dim: var(--foreground-dim);
+    --palette-card: var(--card);
+    --palette-card-foreground: var(--card-foreground);
+    --palette-popover: var(--popover);
+    --palette-popover-foreground: var(--popover-foreground);
+    --palette-primary: var(--primary);
+    --palette-primary-foreground: var(--primary-foreground);
+    --palette-primary-hover: var(--primary-hover);
+    --palette-primary-active: var(--primary-active);
+    --palette-secondary: var(--secondary);
+    --palette-secondary-foreground: var(--secondary-foreground);
+    --palette-secondary-hover: var(--secondary-hover);
+    --palette-secondary-active: var(--secondary-active);
+    --palette-muted: var(--muted);
+    --palette-muted-foreground: var(--muted-foreground);
+    --palette-accent: var(--accent);
+    --palette-accent-foreground: var(--accent-foreground);
+    --palette-destructive: var(--destructive);
+    --palette-destructive-foreground: var(--destructive-foreground);
+    --palette-border: var(--border);
+    --palette-ring: var(--ring);
+    --palette-brand: var(--brand);
+    --palette-success: var(--success);
+    --palette-input: var(--input);
+    --palette-input-brighter: var(--input-brighter);
+    --palette-sidebar-background: var(--sidebar-background);
+    --palette-sidebar-foreground: var(--sidebar-foreground);
+    --palette-sidebar-primary: var(--sidebar-primary);
+    --palette-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --palette-sidebar-accent: var(--sidebar-accent);
+    --palette-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --palette-sidebar-border: var(--sidebar-border);
+    --palette-sidebar-ring: var(--sidebar-ring);
+
+    /* Custom release page blur amount (defaults to 40px) */
+    --hero-artwork-blur: 40px;
+  }
+  body {
+    background-color: var(--palette-background);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* Prevent default mobile Safari autofill input bg color (fixes Privy email Submit button color) */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: var(--foreground) !important;
+    transition: background-color 5000s ease-in-out 0s;
+    box-shadow: 0 0 0px 1000px var(--background) inset !important;
+  }
+}
+
+@layer components {
+  .overlay-default {
+    @apply inset-0 bg-overlay backdrop-blur-sm;
+  }
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("/assets/fonts/NeueMontreal/PPNeueMontreal-Regular.woff2")
+    format("woff2");
+}
+
+@keyframes gridFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.grid-fade-in {
+  animation: gridFadeIn 0.3s ease-out;
+}
+
+/* SKELETON ANIMATION */
+@keyframes skeletonAnimation {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeletonGradient {
+  --base-color: var(--palette-muted);
+  --highlight-color: color-mix(
+    in srgb,
+    var(--palette-muted-foreground) 70%,
+    #000 30%
+  );
+  --animation-duration: 1.5s;
+  --animation-direction: normal;
+  --pseudo-element-display: block;
+  background-color: var(--base-color);
+  position: relative;
+  user-select: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.skeletonGradient::after {
+  content: " ";
+  display: var(--pseudo-element-display);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(
+    90deg,
+    var(--base-color),
+    var(--highlight-color),
+    var(--base-color)
+  );
+  transform: translateX(-100%);
+
+  animation-name: skeletonAnimation;
+  animation-direction: var(--animation-direction);
+  animation-duration: var(--animation-duration);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* ALERT ANIMATION */
+
+@keyframes slideInFromBottom {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slideInFromBottom {
+  animation: slideInFromBottom 0.3s forwards;
+}
+
+/* CHEVRON SCROLL BUTTON ANIMATION */
+@keyframes chevronFloat {
+  0%,
+  100% {
+    transform: translate(-50%, 0px);
+  }
+  50% {
+    transform: translate(-50%, -8px);
+  }
+}
+
+.chevron-float {
+  animation: chevronFloat 3s ease-in-out infinite;
+}
+
+/************** SCRUB BAR ***************/
+/* Hide the thumb of the input range */
+input[type="range"].slider::-webkit-slider-thumb {
+  appearance: none;
+  visibility: hidden;
+  background: transparent;
+  border: none;
+}
+
+/* Hide the thumb of the input range Firefox */
+input[type="range"].slider::-moz-range-thumb {
+  appearance: none;
+  visibility: hidden;
+  background: transparent;
+  border: none;
+  position: relative;
+}
+
+input[type="range"].slider::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+}
+
+/* range track Firefox */
+input[type="range"].slider::-moz-range-track {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+}
+
+/* range track - Firefox */
+input[type="range"].slider::-moz-range-track {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+}
+
+input[type="range"].slider:focus {
+  outline: none;
+}
+
+input[type="range"].slider::-ms-track {
+  -webkit-appearance: none;
+  display: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  border-color: transparent;
+  color: transparent;
+}
+
+/* Hide the up and down arrows for input type number in all browsers */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+number-flow-react {
+  font-size: 30px;
+  font-weight: 500;
+  font-family: "PP Neue Montreal", sans-serif;
+  color: var(--primary);
+  /* THIS WAS ADJUSTED TO MATCH EACH ACTIVITY STAT ITEM HEIGHT - not perfect */
+  --number-flow-mask-height: 0.12em;
+}
+
+/************** PRIVY OVERRIDES ***************/
+
+/* Hide Privy logo */
+[class*="ModalFooter-sc"] {
+  display: none !important;
+}
+
+/* Hide Catalog logo */
+[class*="AppLogoContainer-sc"] {
+  display: none !important;
+}
+
+/* Add spacing below Privy login form and signature view */
+[class*="ConnectContainer-sc"],
+[class*="TermsAndConditionsContainer-sc"] {
+  padding-bottom: 24px !important;
+}
+
+/* Add spacing below "Copy link" button on WalletConnect options */
+[class*="CopyTextButton-sc"] {
+  margin-bottom: 12px !important;
+}
+
+/* Privy input label */
+[class*="InputContainerForm-sc"] label span {
+  display: inline !important;
+}
+
+/* Hide "powered by Privy" text and email form icon */
+[id="protected-by-privy"],
+[class*="BaseEmailForm-sc"] [class*="LoginMethodIconWrapper-sc"] {
+  display: none !important;
+}
+
+[class*="ScreenRootInner-sc"] {
+  background: unset !important;
+}
+
+/* Privy login method icons */
+[class*="IconContainer-sc"],
+[class*="LoginMethodIconWrapper-sc"] {
+  background-color: unset !important;
+  height: 40px !important;
+
+  svg {
+    stroke: white !important;
+    height: 48px !important;
+    width: 48px !important;
+  }
+}
+
+/* Privy dialog border */
+[class*="BaseModal-sc"] {
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+}
+
+/* Privy help text alignment */
+[class*="HelpTextContainer-sc"] {
+  text-align: left !important;
+
+  [class*="HelpTextContainer-sc"] {
+    justify-content: left !important;
+
+    button {
+      text-decoration: underline !important;
+    }
+  }
+}
+
+[class*="LoadingWithIconContainer-sc"] {
+  margin-bottom: 24px !important;
+}
+
+.eJNGuW.eJNGuW {
+  line-height: 24px !important;
+}
+
+/* Privy confirmation code title */
+[class*="TitleContainer-sc"] [class*="Title-sc"] {
+  font-size: 17px !important;
+}
+
+/* Privy subtitle spacing */
+[class*="Subtitle-sc"] {
+  margin-bottom: 0px !important;
+}
+
+[class*="BaseEmailForm-sc"],
+[class*="LoginMethodButton-sc"] {
+  height: 48px !important;
+  min-height: 48px !important;
+}
+
+/* Privy OTP input styling */
+[class*="OtpInputContainer-sc"] {
+  min-height: 48px !important;
+}
+
+[class*="OtpInput-sc"] {
+  height: 48px !important;
+}
+
+/* Privy back button icon */
+[class*="BackButton-sc"] svg {
+  height: 24px !important;
+  width: 24px !important;
+  max-height: 24px !important;
+  max-width: 24px !important;
+  stroke: white !important;
+}
+
+[class*="ScreenRootInner-sc"] {
+  gap: 0px !important;
+}
+
+[class*="PasswordlessCodeContainer-sc"] {
+  margin-top: 6px !important;
+}
+
+[class*="CenteredHeader-sc"] {
+  margin-bottom: 24px !important;
+}
+
+[class*="InputHelp-sc"] {
+  span {
+    margin-top: -3px;
+  }
+}
+
+[class*="FooterContainer-sc-"] {
+  margin-bottom: 12px !important;
+}
+
+/* Privy input chip styling */
+[class*="StyledChip-sc"] {
+  background: #424242 !important;
+  color: var(--foreground) !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+/* Privy description text */
+[class*="HeaderSubtitle-sc"] {
+  font-size: 14px !important;
+}
+
+/* Remove bottom border radius on Privy mobile drawer */
+@media (max-width: 440px) {
+  [class*="BaseModal-sc"] {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+}
+
+/* Privy dialog and input background */
+[class*="ContentWrapper-sc"],
+[class*="BaseEmailForm-sc"] {
+  background: var(--background) !important;
+}
+
+/* Privy email input */
+#email-input {
+  padding-left: 16px !important; /* Remove extra padding meant for icon */
+  background: var(--background) !important; /* Override Privy background */
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  &::placeholder {
+    color: var(--muted-foreground) !important; /* Customize placeholder text color */
+  }
+}
+
+/* Add outline to email input when focused */
+#email-input:focus {
+  outline: 1px solid var(--input-brighter) !important;
+  outline-offset: -1px !important;
+}
+
+/* Focus state for Privy update email input */
+[class*="EmailUpdateForm-sc"] #email-input:focus {
+  border-color: var(--input-brighter) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  -moz-box-shadow: none !important;
+}
+
+/* Override a dialog background color */
+[class*="LoginMethodContainerWithScrollShadows-sc"] {
+  background: var(--background) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* NUCLEAR APPROACH: Remove ALL borders from ALL login buttons */
+button.login-method-button,
+button.fJYDBV,
+.login-method-button,
+.fJYDBV.fJYDBV,
+.fJYDBV {
+  background: var(--secondary) !important;
+  border: none !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  outline: none !important;
+}
+
+/* Maximum specificity version */
+.login-method-button.login-method-button,
+.fJYDBV.fJYDBV,
+button.login-method-button.login-method-button,
+button.fJYDBV.fJYDBV {
+  background: var(--secondary) !important;
+  border: none !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  outline: none !important;
+}
+
+/* Hover state with maximum specificity */
+.login-method-button:hover,
+.fJYDBV:hover,
+button.login-method-button:hover,
+button.fJYDBV:hover,
+.login-method-button.login-method-button:hover,
+.fJYDBV.fJYDBV:hover {
+  background: var(--secondary-hover) !important;
+  border: none !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Active state with maximum specificity */
+.login-method-button:active,
+.fJYDBV:active,
+button.login-method-button:active,
+button.fJYDBV:active,
+.login-method-button.login-method-button:active,
+.fJYDBV.fJYDBV:active {
+  background: var(--secondary-active) !important;
+  border: none !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.scrollbar-visible::-webkit-scrollbar {
+  width: 8px; /* Width of the scrollbar */
+  display: block !important;
+}
+
+.scrollbar-visible::-webkit-scrollbar-thumb {
+  background: #d9d9d9; /* Thumb color */
+  border-radius: 4px;
+  display: block !important;
+}
+
+.scrollbar-visible::-webkit-scrollbar-thumb:hover {
+  background: #555; /* Thumb color on hover */
+  display: block !important;
+}
+
+/* GRADIENT BACKGROUND ANIMATIONS */
+@keyframes gradientFloatSlow {
+  0%,
+  100% {
+    transform: translate(0%, 0%) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translate(calc(-10% + 20px), calc(-10% - 30px)) scale(1.05)
+      rotate(15deg);
+  }
+  50% {
+    transform: translate(calc(-10% - 10px), calc(-10% - 20px)) scale(0.95)
+      rotate(-10deg);
+  }
+  75% {
+    transform: translate(calc(-10% + 30px), calc(-10% + 10px)) scale(1.02)
+      rotate(20deg);
+  }
+}
+
+@keyframes gradientFloatMedium {
+  0%,
+  100% {
+    transform: translate(0%, 0%) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(calc(-10% - 25px), calc(-10% + 20px)) scale(1.03)
+      rotate(-25deg);
+  }
+  66% {
+    transform: translate(calc(-10% + 15px), calc(-10% - 15px)) scale(0.97)
+      rotate(15deg);
+  }
+}
+
+@keyframes gradientFloatFast {
+  0%,
+  100% {
+    transform: translate(0%, 0%) scale(1) rotate(0deg);
+  }
+  20% {
+    transform: translate(calc(-20% + 15px), calc(-50% - 10px)) scale(1.02)
+      rotate(15deg);
+  }
+  40% {
+    transform: translate(calc(-20% - 20px), calc(-50% + 5px)) scale(0.98)
+      rotate(-20deg);
+  }
+  60% {
+    transform: translate(calc(-20% + 10px), calc(-50% + 15px)) scale(1.01)
+      rotate(10deg);
+  }
+  80% {
+    transform: translate(calc(-20% - 5px), calc(-50% - 20px)) scale(0.99)
+      rotate(-15deg);
+  }
+}
+@keyframes gradientPulseSlow {
+  0% {
+    filter: saturate(0%) brightness(50%);
+  }
+  15% {
+    filter: saturate(0%) brightness(50%);
+  }
+  40% {
+    filter: saturate(100%) brightness(100%);
+  }
+  80% {
+    filter: saturate(100%) brightness(100%);
+  }
+  100% {
+    filter: saturate(0%) brightness(50%);
+  }
+}
+
+.gradient-float-slow {
+  animation: gradientFloatSlow 20s ease-in-out infinite;
+}
+
+.gradient-float-slow-reverse {
+  animation: gradientFloatSlow 30s ease-in-out infinite reverse;
+}
+
+.gradient-float-medium {
+  animation: gradientFloatMedium 25s ease-in-out infinite reverse;
+}
+
+.gradient-float-fast {
+  animation: gradientFloatFast 15s ease-in-out infinite;
+}
+
+.gradient-pulse-slow {
+  animation: gradientPulseSlow 7s ease infinite;
+}
+
+@keyframes marquee-x-left {
+  0% {
+    transform: translateX(33%);
+  }
+  100% {
+    transform: translateX(-17%);
+  }
+}
+
+@keyframes marquee-x-right {
+  0% {
+    transform: translateX(-23%);
+  }
+  100% {
+    transform: translateX(27%);
+  }
+}

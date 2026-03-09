@@ -1,0 +1,7 @@
+mutation DeleteUserPaymentMethod(
+  $userId: String!
+) {
+  delete_user_payment_methods(where: {user_id: {_eq: $userId}}) {
+    affected_rows
+  }
+}

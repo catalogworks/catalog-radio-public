@@ -1,0 +1,15 @@
+mutation AddReleaseSignatures(
+    $trackSignatures: [track_signatures_insert_input!]!,
+    $albumSignatures: [album_mint_configurations_insert_input!]!,
+    $collectionSignatures: [collection_signatures_insert_input!]!
+) {
+  insert_track_signatures(objects: $trackSignatures) {
+    affected_rows
+  }
+  insert_album_mint_configurations(objects: $albumSignatures) {
+    affected_rows
+  }
+  insert_collection_signatures(objects: $collectionSignatures) {
+    affected_rows
+  }
+}

@@ -1,0 +1,6 @@
+query GetTagIds($names: [String!]!) {
+  tags(where: { name: { _in: $names } }) {
+    id
+    name
+  }
+}

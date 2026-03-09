@@ -1,0 +1,143 @@
+query GetCatalogSelects {
+  catalog_selects(order_by: { order: desc }, limit: 14) {
+    id
+    order
+    release {
+      id
+      title
+      artwork_uri
+      short_url
+      type
+      creator {
+        id
+        name
+        handle
+        is_label
+      }
+      release_collaborators {
+        id
+        type
+        collaborator_id
+        user {
+          id
+          name
+          handle
+        }
+      }
+      release_genre {
+        id
+        name
+      }
+      tags {
+        tag {
+          id
+          name
+        }
+      }
+      tracks(order_by: { order: asc }, limit: 1, where: {track: {is_playable: {_eq: true}}}) {
+        id
+        track {
+          id
+          title
+          short_url
+          duration
+          price
+          mime_type
+          is_playable
+          arweave_tx_id_compressed_audio
+          arweave_tx_id_artwork
+          contract_address
+          nft_id
+          chain_id
+          artist {
+            id
+            name
+            handle
+            picture_uri
+            playback_limit
+            is_label
+          }
+          collaborators {
+            id
+            type
+            collaborator_id
+            user {
+              id
+              name
+              handle
+              picture_uri
+            }
+          }
+          release {
+            id
+            type
+            short_url
+            creator {
+              id
+              name
+              handle
+            }
+          }
+          token {
+            token_id
+          }
+        }
+      }
+      tracks_aggregate {
+        aggregate {
+          count
+        }
+      }
+    }
+    track {
+      id
+      title
+      price
+      duration
+      short_url
+      arweave_tx_id_artwork
+      arweave_tx_id_compressed_audio
+      ipfs_hash_lossy_artwork
+      ipfs_hash_lossy_audio
+      is_playable
+      chain_id
+      nft_id
+      contract_address
+      artist {
+        id
+        name
+        handle
+        picture_uri
+        playback_limit
+        is_label
+      }
+      collaborators {
+        id
+        type
+        collaborator_id
+        user {
+          id
+          name
+          handle
+          picture_uri
+        }
+      }
+      release {
+        id
+        type
+        short_url
+        creator {
+          id
+          name
+          handle
+        }
+      }
+      tags {
+        tag {
+          id
+          name
+        }
+      }
+    }
+  }
+}

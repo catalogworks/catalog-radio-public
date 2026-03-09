@@ -1,0 +1,35 @@
+{
+  "name": "catalog-radio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "pnpm": {
+    "overrides": {
+      "@paypal/paypal-js": "8.4.2",
+      "@coinbase/wallet-sdk": "4.3.2"
+    }
+  },
+  "scripts": {
+    "next:dev": "doppler run -- pnpm --filter next-app dev",
+    "next:dev-local": "doppler run --config dev_local -- pnpm --filter next-app dev",
+    "next:dev:email": "doppler run -- pnpm --filter next-app email",
+    "next:build": "doppler run -- pnpm --filter next-app build",
+    "next:start": "doppler run -- pnpm --filter next-app start",
+    "next:generate": "doppler run -- pnpm --filter next-app generate",
+    "knip": "knip"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "@types/node": "^22.14.1",
+    "knip": "^5.70.1",
+    "typescript": "5.8.3"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=6"
+  }
+}

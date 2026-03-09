@@ -1,0 +1,11 @@
+query GetUserPaymentMethod(
+    $userId: String!
+) {
+  user_payment_methods_by_pk(
+    user_id: $userId
+  ) {
+    default_payment_method
+    paypal_vault_id
+    paypal_customer_id
+  }
+}

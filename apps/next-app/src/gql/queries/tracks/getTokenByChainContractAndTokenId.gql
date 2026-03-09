@@ -1,0 +1,12 @@
+query getTokenByChainContractAndToken($contractAddress: String!, $chainId: squidward_numeric!, $tokenId: String!) {
+  squidward_ {
+    cosign_token(where: {
+        cosign_contract_address: {_eq: $contractAddress},
+        chain_id: {_eq: $chainId},
+        token_id: {_eq: $tokenId}
+      }) {
+      l1_token_address
+      l1_token_id
+    }
+  }
+}

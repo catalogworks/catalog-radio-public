@@ -1,0 +1,17 @@
+query GetUserByIdOrHandle($idOrHandle: String!) {
+  catalog_users(
+    where: {
+      _or: [
+        { id: { _ilike: $idOrHandle } }
+        { handle: { _ilike: $idOrHandle } }
+      ]
+    }
+  ) {
+    id
+    name
+    handle
+    picture_uri
+    background_uri
+    isAdmin
+  }
+}

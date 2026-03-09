@@ -1,0 +1,276 @@
+# TODO — remove this query as it's now only being used for type generation
+fragment ReleaseCollaborator on release_collaborators {
+  id
+  type
+  collaborator_id
+  user {
+    id
+    name
+    handle
+    picture_uri
+    is_label
+  }
+}
+
+fragment TrackArtist on users {
+  id
+  name
+  handle
+  picture_uri
+  playback_limit
+  is_label
+}
+
+fragment TrackDetails on tracks {
+  id
+  title
+  short_url
+  arweave_tx_id_artwork
+  arweave_tx_id_compressed_audio
+  mime_type
+  duration
+  price
+  is_playable
+  chain_id
+  nft_id
+  contract_address
+  artist {
+    ...TrackArtist
+  }
+  release {
+    id
+    type
+    short_url
+    creator {
+      id
+      name
+      handle
+    }
+  }
+  collaborators {
+    id
+    type
+    collaborator_id
+    user {
+      id
+      name
+      handle
+      picture_uri
+    }
+  }
+  token {
+    cosign_tokens {
+      id
+    }
+  }
+}
+
+fragment ReleaseFields on releases {
+  id
+  title
+  artwork_uri
+  short_url
+  type
+  created_at
+  release_date
+  creator {
+    id
+    name
+    handle
+    is_label
+  }
+  release_collaborators {
+    ...ReleaseCollaborator
+  }
+  tracks(order_by: { order: asc }, limit: 1, where: { track: { is_playable: { _eq: true } } }) {
+    id
+    track {
+      ...TrackDetails
+    }
+  }
+}
+
+query GetProfileByIdOrHandle(
+  $idOrHandle: String!
+  $chainId: Int!
+  $visitorId: String!
+  $limit: Int = 6
+) {
+  catalog_users(
+    where: {
+      _or: [
+        { id: { _ilike: $idOrHandle } }
+        { handle: { _ilike: $idOrHandle } }
+      ]
+    }
+  ) {
+    id
+    name
+    handle
+    picture_uri
+    description
+    referral_code
+    isArtist
+    is_c2_artist
+    is_label
+    background_uri
+    followers(where: { follower_id: { _ilike: $visitorId } }) {
+      id
+    }
+    links {
+      id
+      type
+      url
+    }
+    releases(
+      where: { chain_id: { _eq: $chainId } }
+      order_by: { release_date: desc }
+      limit: $limit
+    ) {
+      ...ReleaseFields
+    }
+    # legacy tracks currently have a null chain_id
+    catalog(
+      where: { chain_id: { _is_null: true }, private: { _eq: false } }
+      order_by: { created_at: desc }
+      limit: $limit
+    ) {
+      id
+      title
+      short_url
+      duration
+      mime_type
+      created_at
+      ipfs_hash_lossy_artwork
+      ipfs_hash_lossy_audio
+      opted_out_of_cosigns
+      is_playable
+      chain_id
+      nft_id
+      contract_address
+      artist {
+        ...TrackArtist
+      }
+      token {
+        token_id
+        cosign_tokens {
+          id
+        }
+        media {
+          id
+        }
+        cnft {
+          id
+        }
+      }
+    }
+  }
+  releases(
+    # releases published by labels or other artists
+    where: {
+      chain_id: { _eq: $chainId }
+      _or: [
+        {
+          release_collaborators: {
+            collaborator_id: { _ilike: $idOrHandle }
+            type: { _eq: Artist }
+          }
+        }
+        {
+          release_collaborators: {
+            user: { handle: { _ilike: $idOrHandle } }
+            type: { _eq: Artist }
+          }
+        }
+      ]
+    }
+    order_by: { release_date: desc }
+    limit: $limit
+  ) {
+    ...ReleaseFields
+  }
+  appearsOn: tracks(
+    # releases the creator appears on as a primary artist
+    where: {
+      chain_id: { _eq: $chainId }
+      release_tracks_aggregate: { count: { predicate: { _gt: 0 } } }
+      release: {
+        _not: {
+          release_collaborators: {
+            _or: [
+              { collaborator_id: { _ilike: $idOrHandle } }
+              { user: { handle: { _ilike: $idOrHandle } } }
+            ]
+            type: { _eq: Artist }
+          }
+        }
+      }
+      _or: [
+        {
+          collaborators: {
+            collaborator_id: { _ilike: $idOrHandle }
+            type: { _eq: Artist }
+          }
+        }
+        {
+          collaborators: {
+            user: { handle: { _ilike: $idOrHandle } }
+            type: { _eq: Artist }
+          }
+        }
+      ]
+    }
+    order_by: { release_date: desc }
+    limit: $limit
+  ) {
+    id
+    release {
+      ...ReleaseFields
+    }
+  }
+  labels: catalog_users(
+    where: {
+      releases: {
+        is_hidden_by_artist: { _eq: false }
+        chain_id: { _eq: $chainId }
+        creator_id: { _eq: $visitorId }
+        release_collaborators: {
+          type: { _eq: Artist }
+          user: { handle: { _eq: $idOrHandle } }
+        }
+      }
+    }
+  ) {
+    id
+  }
+  artists: release_collaborators(
+    distinct_on: [collaborator_id]
+    where: {
+      _and: [
+        { type: { _eq: Artist } }
+        {
+          release: {
+            _and: [
+              { chain_id: { _eq: $chainId } }
+              {
+                creator: {
+                  _or: [
+                    { id: { _ilike: $idOrHandle } }
+                    { handle: { _ilike: $idOrHandle } }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ) {
+    user {
+      id
+      name
+      handle
+      picture_uri
+    }
+  }
+}

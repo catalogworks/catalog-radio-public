@@ -1,0 +1,11 @@
+mutation UpdateReleaseVisibility(
+    $releaseId: uuid!
+    $isHiddenByArtist: Boolean!
+) {
+  update_releases(
+    where: { id: { _eq: $releaseId } }
+    _set: { is_hidden_by_artist: $isHiddenByArtist }
+  ) {
+    affected_rows
+  }
+}

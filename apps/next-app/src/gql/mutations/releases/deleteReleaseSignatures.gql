@@ -1,0 +1,25 @@
+mutation DeleteReleaseSignatures($releaseId: uuid!) {
+  delete_album_mint_configurations(
+    where: {
+      release_id: {
+        _eq: $releaseId
+      }
+    }
+  ) {
+    affected_rows
+  }
+
+  delete_track_signatures(
+    where: {
+      track: {
+        release: {
+          id: {
+            _eq: $releaseId
+          }
+        }
+      }
+    }
+  ) {
+    affected_rows
+  }
+}

@@ -1,0 +1,10 @@
+query GetFollowIdsForUsers($followerId: String!, $followingIds: [String!]) {
+  follows(where:{
+      follower_id: {_eq: $followerId }
+      following_id: {_in: $followingIds}
+    }) {
+    id
+    follower_id
+    following_id
+  }
+}

@@ -1,0 +1,22 @@
+query GetRecentlyReleasedCreatorsProd($chainId: Int!, $followerId: String) {
+  catalog_users(
+    where: {
+      _or: [{ is_c2_artist: { _eq: true } }, { is_label: { _eq: true } }]
+      releases: {
+        chain_id: { _eq: $chainId }
+        is_hidden_by_artist: { _eq: false }
+        is_hidden_by_catalog: { _eq: false }
+      }
+    }
+    order_by: { latest_live_publish_date_prod: desc }
+    limit: 7
+  ) {
+    id
+    name
+    handle
+    picture_uri
+    followers(where: { follower_id: { _eq: $followerId } }) {
+      id
+    }
+  }
+}

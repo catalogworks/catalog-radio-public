@@ -1,0 +1,20 @@
+query GetPayoutAddressesForRelease($releaseId: uuid!) {
+  releases_by_pk(id: $releaseId) {
+    id
+    splits {
+      split_address
+      split
+      transaction_hash
+    }
+    tracks {
+      track {
+        id
+        splits {
+          split_address
+          split
+          transaction_hash
+        }
+      }
+    }
+  }
+}
